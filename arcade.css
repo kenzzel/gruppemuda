@@ -429,3 +429,23 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+.arc-ico {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.arc-ico-sm {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.arc-ico-lg {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
