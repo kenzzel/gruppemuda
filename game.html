@@ -2,15 +2,22 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#060608">
-  <title>Mini Game Arcade | — Grup Pemuda`友</title>
-  <meta name="description" content="Mainkan mini game komunitas Grup Pemuda dan kumpulkan poin level serta saldo toko.">
+  <title>Arcade Zone | — Grup Pemuda`友</title>
+  <meta name="description" content="Mainkan game arcade seru Grup Pemuda dan kumpulkan poin serta saldo toko.">
   <link rel="stylesheet" href="/styles.css">
   <style>
     .arcade-wrap {
-      padding-top: 32px;
+      padding-top: 28px;
       padding-bottom: 80px;
+    }
+    .arcade-topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
     }
     .arcade-bar {
       display: grid;
@@ -56,115 +63,56 @@
       border: 2px solid var(--line);
       background: var(--panel);
       box-shadow: 6px 6px 0 var(--accent);
-      padding: clamp(18px, 3vw, 32px);
+      padding: clamp(16px, 3vw, 28px);
     }
     .stage-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
-      padding-bottom: 16px;
+      padding-bottom: 14px;
       border-bottom: 2px solid var(--line-dim);
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
-    .stage-score {
-      font: 700 14px 'JetBrains Mono', monospace;
+    .stage-hud {
+      font: 700 13px 'JetBrains Mono', monospace;
       padding: 8px 14px;
       border: 2px solid var(--line);
       background: var(--panel2);
       color: var(--accent);
     }
-
-    /* Game 1: Reflex Tap */
-    .reflex-pad {
-      width: 100%;
-      min-height: 260px;
-      border: 2px solid var(--line);
-      background: var(--bg);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      text-align: center;
-      padding: 24px;
-      cursor: pointer;
-      user-select: none;
-      box-shadow: var(--shadow-hard);
-    }
-    .reflex-pad.is-waiting {
-      background: #2a0a12;
-      border-color: var(--danger);
-      box-shadow: 6px 6px 0 var(--danger);
-    }
-    .reflex-pad.is-ready {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--line);
-      box-shadow: 6px 6px 0 var(--purple);
-    }
-    .reflex-pad strong {
-      display: block;
-      font: 800 clamp(24px, 4vw, 38px) 'Space Grotesk', sans-serif;
-      text-transform: uppercase;
-    }
-
-    /* Game 2: Memory Matrix */
-    .matrix-grid {
-      width: min(100%, 360px);
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-    .matrix-cell {
-      aspect-ratio: 1 / 1;
-      border: 2px solid var(--line);
-      background: var(--bg);
-      box-shadow: 3px 3px 0 var(--line-dim);
-      cursor: pointer;
-      padding: 0;
-    }
-    .matrix-cell.lit {
-      background: var(--accent);
-      box-shadow: 4px 4px 0 var(--purple);
-      transform: translate(-1px, -1px);
-    }
-    .matrix-cell.wrong {
-      background: var(--danger);
-    }
-
-    /* Game 3: Neo Snake */
-    .snake-layout {
+    .canvas-shell {
       display: grid;
       justify-items: center;
-      gap: 16px;
+      gap: 14px;
     }
-    #snake-canvas {
-      width: min(100%, 380px);
+    .game-canvas {
+      display: block;
+      width: 100%;
+      max-width: 540px;
       height: auto;
-      aspect-ratio: 1 / 1;
       border: 2px solid var(--line);
       background: #060608;
-      box-shadow: 5px 5px 0 var(--purple);
+      box-shadow: 6px 6px 0 var(--purple);
       touch-action: none;
+      user-select: none;
+      cursor: crosshair;
     }
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 56px);
-      grid-template-rows: repeat(2, 52px);
-      gap: 8px;
+    .runner-canvas {
+      max-width: 720px;
     }
-    .dpad button {
-      padding: 0;
-      font-size: 18px;
-      background: var(--panel2);
-      color: var(--text);
+    .touch-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 540px;
     }
-    .dpad .up { grid-column: 2; grid-row: 1; }
-    .dpad .left { grid-column: 1; grid-row: 2; }
-    .dpad .down { grid-column: 2; grid-row: 2; }
-    .dpad .right { grid-column: 3; grid-row: 2; }
-
+    .touch-controls .btn {
+      flex: 1 1 140px;
+    }
     .claim-box {
       margin-top: 22px;
       padding: 16px;
@@ -196,9 +144,14 @@
   </header>
 
   <main class="wrap arcade-wrap">
-    <div class="eyebrow"><span class="dot"></span> COMMUNITY MINI GAMES</div>
-    <h1>Arcade <span>Grup Pemuda</span></h1>
-    <p class="muted">Mainkan 3 mini game seru untuk menguji kecepatan, ingatan, dan fokus. Member login bisa mengklaim reward <strong>+15 Poin &amp; +25 Saldo</strong> hingga 3x setiap hari.</p>
+    <div class="arcade-topbar">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> 60FPS ACTION ARCADE</div>
+        <h1>Arcade <span>Grup Pemuda</span></h1>
+        <p class="muted">Tembus target skor di salah satu game untuk mengklaim <strong>+20 Poin &amp; +35 Saldo</strong> (maksimal 3x klaim per hari).</p>
+      </div>
+      <button id="sfx-toggle" type="button" class="btn secondary">🔊 SFX: ON</button>
+    </div>
 
     <div class="arcade-bar">
       <div class="arcade-stat">
@@ -207,7 +160,7 @@
       </div>
       <div class="arcade-stat">
         <strong id="arcade-best-score">0</strong>
-        <span>Rekor Sesi Ini</span>
+        <span>Skor Tertinggi Sesi Ini</span>
       </div>
       <div class="arcade-stat">
         <strong id="arcade-player-status">Tamu</strong>
@@ -216,72 +169,72 @@
     </div>
 
     <div class="game-switcher" role="tablist">
-      <button type="button" class="btn game-tab active" data-game="reflex">⚡ Reflex Tap</button>
-      <button type="button" class="btn game-tab" data-game="memory">🧠 Memory Matrix</button>
-      <button type="button" class="btn game-tab" data-game="snake">🐍 Neo Snake</button>
+      <button type="button" class="btn game-tab active" data-game="shooter">🚀 Void Vanguard</button>
+      <button type="button" class="btn game-tab" data-game="runner">⚡ Neon Runner 2099</button>
+      <button type="button" class="btn game-tab" data-game="breaker">🧱 Cyber Breaker DX</button>
     </div>
 
     <section class="arcade-stage">
-      <!-- GAME 1: REFLEX TAP -->
-      <div id="pane-reflex" class="game-pane">
+      <!-- GAME 1: VOID VANGUARD -->
+      <div id="pane-shooter" class="game-pane">
         <div class="stage-head">
           <div>
-            <h2>⚡ Reflex Tap</h2>
-            <p class="muted">Klik arena untuk mulai, tunggu warna berubah jadi <strong>HIJAU NEON</strong>, lalu tap secepat mungkin! Syarat klaim: <strong>&le; 450 ms</strong>.</p>
+            <h2>🚀 Void Vanguard</h2>
+            <p class="muted">Geser layar / Mouse / WASD untuk terbang. Pesawat menembak otomatis! Target klaim: <strong>1.200 Poin</strong>.</p>
           </div>
-          <div class="stage-score" id="reflex-score-label">Tercepat: — ms</div>
+          <div class="stage-hud" id="shooter-hud">SKOR: 0 · WAVE: 1 · HP: 100%</div>
         </div>
-        <div id="reflex-pad" class="reflex-pad" role="button" tabindex="0">
-          <div>
-            <strong id="reflex-title">TAP UNTUK MULAI</strong>
-            <p id="reflex-sub" class="muted">Jangan klik sebelum layar berubah warna.</p>
+        <div class="canvas-shell">
+          <canvas id="shooter-canvas" class="game-canvas" width="480" height="600"></canvas>
+          <div class="touch-controls">
+            <button id="shooter-start" type="button" class="btn primary">Mulai Misi ↗</button>
+            <button id="shooter-bomb" type="button" class="btn secondary">💥 EMP Nova (1)</button>
           </div>
         </div>
       </div>
 
-      <!-- GAME 2: MEMORY MATRIX -->
-      <div id="pane-memory" class="game-pane hidden">
+      <!-- GAME 2: NEON RUNNER 2099 -->
+      <div id="pane-runner" class="game-pane hidden">
         <div class="stage-head">
           <div>
-            <h2>🧠 Memory Matrix</h2>
-            <p class="muted">Hafalkan urutan kotak yang menyala, lalu tekan ulang dengan urutan yang sama. Syarat klaim: <strong>Level 4+</strong>.</p>
+            <h2>⚡ Neon Runner 2099</h2>
+            <p class="muted">Lompat (Spasi / Tap) hingga 2x di udara, atau Slam ke bawah (Panah Bawah / S). Target klaim: <strong>600m</strong>.</p>
           </div>
-          <div class="stage-score" id="memory-score-label">Level: 1</div>
+          <div class="stage-hud" id="runner-hud">JARAK: 0m · ORB: 0 · SPEED: 1.0x</div>
         </div>
-        <div id="matrix-grid" class="matrix-grid"></div>
-        <div style="text-align:center;margin-top:18px">
-          <button id="memory-start-btn" type="button" class="btn primary">Mulai Matrix ↗</button>
-          <p id="memory-msg" class="status" style="margin-top:10px">Tekan tombol mulai untuk melihat pola.</p>
+        <div class="canvas-shell">
+          <canvas id="runner-canvas" class="game-canvas runner-canvas" width="720" height="340"></canvas>
+          <div class="touch-controls" style="max-width:720px">
+            <button id="runner-start" type="button" class="btn primary">Mulai Lari ↗</button>
+            <button id="runner-jump" type="button" class="btn secondary">▲ Lompat (2x)</button>
+            <button id="runner-duck" type="button" class="btn secondary">▼ Slam / Menunduk</button>
+          </div>
         </div>
       </div>
 
-      <!-- GAME 3: NEO SNAKE -->
-      <div id="pane-snake" class="game-pane hidden">
+      <!-- GAME 3: CYBER BREAKER DX -->
+      <div id="pane-breaker" class="game-pane hidden">
         <div class="stage-head">
           <div>
-            <h2>🐍 Neo Snake</h2>
-            <p class="muted">Gunakan tombol panah / WASD atau D-Pad di bawah untuk memakan blok neon. Syarat klaim: <strong>Skor 5+</strong>.</p>
+            <h2>🧱 Cyber Breaker DX</h2>
+            <p class="muted">Geser paddle untuk memantulkan bola, tangkap kapsul power-up, &amp; ledakkan blok TNT! Target klaim: <strong>1.000 Poin</strong>.</p>
           </div>
-          <div class="stage-score" id="snake-score-label">Skor: 0</div>
+          <div class="stage-hud" id="breaker-hud">SKOR: 0 · STAGE: 1 · NYAWA: 3</div>
         </div>
-        <div class="snake-layout">
-          <canvas id="snake-canvas" width="360" height="360"></canvas>
-          <div class="dpad" aria-label="Kontrol arah ular">
-            <button type="button" class="up" data-dir="UP">▲</button>
-            <button type="button" class="left" data-dir="LEFT">◀</button>
-            <button type="button" class="down" data-dir="DOWN">▼</button>
-            <button type="button" class="right" data-dir="RIGHT">▶</button>
+        <div class="canvas-shell">
+          <canvas id="breaker-canvas" class="game-canvas" width="480" height="580"></canvas>
+          <div class="touch-controls">
+            <button id="breaker-start" type="button" class="btn primary">Mulai Stage ↗</button>
           </div>
-          <button id="snake-start-btn" type="button" class="btn primary">Mulai Neo Snake ↗</button>
         </div>
       </div>
 
       <div class="claim-box">
         <div>
-          <strong id="claim-eligibility">Selesaikan tantangan untuk membuka tombol klaim reward!</strong>
+          <strong id="claim-eligibility">Capai target skor di salah satu game untuk membuka tombol klaim reward!</strong>
           <p id="claim-status" class="status" aria-live="polite"></p>
         </div>
-        <button id="claim-reward-btn" type="button" class="btn primary" disabled>🎁 Klaim +15 Poin &amp; +25 Saldo</button>
+        <button id="claim-reward-btn" type="button" class="btn primary" disabled>🎁 Klaim +20 Poin &amp; +35 Saldo</button>
       </div>
     </section>
   </main>
