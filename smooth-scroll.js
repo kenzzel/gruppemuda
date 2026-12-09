@@ -1,7 +1,7 @@
 // Global Smooth Scroll (Inertial Wheel + Smooth Anchor Offset)
 (() => {
   const HEADER_OFFSET = 88;
-  const EASE = 0.11; // Makin kecil makin lembut (0.08 - 0.15)
+  const EASE = 0.11;
   const WHEEL_MULTIPLIER = 1.0;
 
   let currentY = window.scrollY;
@@ -23,7 +23,6 @@
     );
   };
 
-  // Cek apakah kursor berada di dalam elemen yang punya scroll sendiri (chat, tabel, menu)
   const hasScrollableParent = el => {
     let node = el;
     while (node && node !== document.body && node !== document.documentElement) {
@@ -76,7 +75,6 @@
     }
   };
 
-  // Smooth mouse-wheel / trackpad scroll
   window.addEventListener(
     "wheel",
     e => {
@@ -93,7 +91,6 @@
     { passive: false }
   );
 
-  // Sinkronkan posisi jika user pakai touch screen, scrollbar manual, atau keyboard
   window.addEventListener("touchstart", stopAnimation, { passive: true });
   window.addEventListener("mousedown", e => {
     if (e.clientX >= document.documentElement.clientWidth) stopAnimation();
@@ -114,7 +111,6 @@
     { passive: true }
   );
 
-  // Smooth jump untuk semua tautan #anchor (misal #shop, #missions, #gifts, #history)
   document.addEventListener("click", e => {
     const link = e.target.closest('a[href^="#"]');
     if (!link) return;
