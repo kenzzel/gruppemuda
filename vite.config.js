@@ -7,6 +7,9 @@ export default defineConfig({
       input: {
         index: resolve(process.cwd(), 'index.html'),
         admin: resolve(process.cwd(), 'admin.html'),
+        channels: resolve(process.cwd(), 'channels.html'),
+        game: resolve(process.cwd(), 'game.html'),
+        leaderboard: resolve(process.cwd(), 'leaderboard.html'),
         member: resolve(process.cwd(), 'member.html'),
         members: resolve(process.cwd(), 'members.html'),
         register: resolve(process.cwd(), 'register.html'),
