@@ -2,360 +2,357 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#060608">
-  <title>Anime Arcade Zone | — Grup Pemuda`友</title>
-  <meta name="description" content="Mainkan game arcade karakter anime Grup Pemuda dan kumpulkan poin serta saldo toko.">
-  <link rel="stylesheet" href="/styles.css">
-  <style>
-    .arcade-wrap {
-      padding-top: 28px;
-      padding-bottom: 80px;
-    }
-    .arcade-topbar {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .arcade-bar {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin: 22px 0;
-    }
-    .arcade-stat {
-      border: 2px solid var(--line);
-      background: var(--panel);
-      padding: 16px;
-      box-shadow: var(--shadow-hard);
-    }
-    .arcade-stat strong {
-      display: block;
-      font: 800 24px 'Space Grotesk', sans-serif;
-      color: var(--accent);
-    }
-    .arcade-stat span {
-      display: block;
-      font: 700 11px 'JetBrains Mono', monospace;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin-top: 4px;
-    }
-
-    /* Character Selector */
-    .char-selector-box {
-      border: 2px solid var(--line);
-      background: var(--panel);
-      box-shadow: 5px 5px 0 var(--purple);
-      padding: 18px;
-      margin: 20px 0;
-    }
-    .char-selector-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .char-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .char-card {
-      border: 2px solid var(--line-dim);
-      background: var(--bg);
-      color: var(--text);
-      padding: 12px;
-      text-align: left;
-      cursor: pointer;
-      display: grid;
-      gap: 6px;
-      transition: transform 0.12s ease, border-color 0.12s ease;
-    }
-    .char-card:hover {
-      border-color: var(--line);
-      transform: translate(-2px, -2px);
-    }
-    .char-card.active {
-      border-color: var(--accent);
-      background: var(--panel2);
-      box-shadow: 4px 4px 0 var(--accent);
-    }
-    .char-card-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .char-preview-canvas {
-      width: 48px;
-      height: 48px;
-      border: 2px solid var(--line);
-      background: #0d0d14;
-      flex-shrink: 0;
-    }
-    .char-card strong {
-      display: block;
-      font: 800 15px 'Space Grotesk', sans-serif;
-      color: var(--text);
-    }
-    .char-card small {
-      display: block;
-      font: 700 11px 'JetBrains Mono', monospace;
-      color: var(--accent);
-    }
-    .char-card p {
-      margin: 0;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-    .custom-sprite-row {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--line-dim);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .game-switcher {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin: 20px 0;
-    }
-    .game-tab {
-      background: var(--panel);
-      color: var(--text);
-      box-shadow: 4px 4px 0 var(--line-dim);
-    }
-    .game-tab.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      box-shadow: 4px 4px 0 var(--line);
-    }
-    .arcade-stage {
-      border: 2px solid var(--line);
-      background: var(--panel);
-      box-shadow: 6px 6px 0 var(--accent);
-      padding: clamp(16px, 3vw, 28px);
-    }
-    .stage-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      padding-bottom: 14px;
-      border-bottom: 2px solid var(--line-dim);
-      margin-bottom: 18px;
-    }
-    .stage-hud {
-      font: 700 13px 'JetBrains Mono', monospace;
-      padding: 8px 14px;
-      border: 2px solid var(--line);
-      background: var(--panel2);
-      color: var(--accent);
-    }
-    .canvas-shell {
-      display: grid;
-      justify-items: center;
-      gap: 14px;
-    }
-    .game-canvas {
-      display: block;
-      width: 100%;
-      max-width: 540px;
-      height: auto;
-      border: 2px solid var(--line);
-      background: #060608;
-      box-shadow: 6px 6px 0 var(--purple);
-      touch-action: none;
-      user-select: none;
-      cursor: crosshair;
-    }
-    .runner-canvas {
-      max-width: 720px;
-    }
-    .touch-controls {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-      width: 100%;
-      max-width: 540px;
-    }
-    .touch-controls .btn {
-      flex: 1 1 140px;
-    }
-    .claim-box {
-      margin-top: 22px;
-      padding: 16px;
-      border: 2px solid var(--accent);
-      background: var(--panel2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    @media (max-width: 860px) {
-      .char-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 560px) {
-      .arcade-bar, .char-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070812">
+  <title>Anime Arcade Lobby &amp; Karakter | — Grup Pemuda`友</title>
+  <link rel="stylesheet" href="/arcade.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/">
-      <span class="brand-mark">友</span>
-      <span>— Grup Pemuda<small>ANIME ARCADE</small></span>
-    </a>
-    <nav>
-      <a href="/">Website</a>
-      <a href="/saldo.html">💰 Shop</a>
-      <a href="/leaderboard.html">🏆 Leaderboard</a>
-      <a href="/member.html">Dashboard</a>
-    </nav>
+  <header class="arc-nav">
+    <div class="arc-wrap arc-nav-inner">
+      <a class="arc-brand" href="/">
+        <span class="arc-brand-badge">友</span>
+        <span>Grup Pemuda<small>ANIME ARCADE HUB</small></span>
+      </a>
+      <nav class="arc-links">
+        <a href="/">← Website Utama</a>
+        <a href="/saldo.html">💰 Shop &amp; Dompet</a>
+        <a href="/leaderboard.html">🏆 Leaderboard</a>
+        <button id="sfx-btn" type="button" class="arc-btn">🔊 SFX: ON</button>
+      </nav>
+    </div>
   </header>
 
-  <main class="wrap arcade-wrap">
-    <div class="arcade-topbar">
+  <main class="arc-wrap" style="padding:28px 0 72px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
       <div>
-        <div class="eyebrow"><span class="dot"></span> ANIME CHARACTER ARCADE</div>
-        <h1>Arcade <span>Grup Pemuda</span></h1>
-        <p class="muted">Pilih karakter anime favoritmu, gunakan skill pasifnya, dan tembus target skor untuk klaim <strong>+20 Poin &amp; +35 Saldo</strong> (maksimal 3x/hari).</p>
-      </div>
-      <button id="sfx-toggle" type="button" class="btn secondary">🔊 SFX: ON</button>
-    </div>
-
-    <div class="arcade-bar">
-      <div class="arcade-stat">
-        <strong id="arcade-claims-left">—</strong>
-        <span>Sisa Klaim Reward Hari Ini</span>
-      </div>
-      <div class="arcade-stat">
-        <strong id="arcade-best-score">0</strong>
-        <span>Skor Tertinggi Sesi Ini</span>
-      </div>
-      <div class="arcade-stat">
-        <strong id="arcade-player-status">Tamu</strong>
-        <span>Status Pemain</span>
+        <span class="arc-pill">✦ CHARACTER &amp; GAME SELECTOR</span>
+        <h1 style="margin:10px 0 6px;font-size:clamp(28px,4vw,42px)">Anime Arcade Studio</h1>
+        <p class="arc-muted" style="margin:0">Pilih karakter utama bawaan atau rakit karakter custom dengan foto &amp; namamu sendiri, lalu masuk ke arena game!</p>
       </div>
     </div>
 
-    <!-- PILIH KARAKTER ANIME -->
-    <section class="char-selector-box" aria-label="Pilih Karakter Anime">
-      <div class="char-selector-head">
-        <div>
-          <div class="eyebrow">SELECT HEROINE</div>
-          <h2 style="margin:0">Pilih Karakter Anime</h2>
-        </div>
-        <span class="stage-hud" id="selected-char-badge">AKTIF: ELAINA (ASHEN WITCH)</span>
+    <div class="arc-stats">
+      <div class="arc-stat-card">
+        <strong id="stat-claims">—</strong>
+        <span>Sisa Klaim Reward Hari Ini (Maks 3x)</span>
       </div>
+      <div class="arc-stat-card">
+        <strong id="stat-active-char">Elaina</strong>
+        <span>Karakter Aktif Saat Ini</span>
+      </div>
+      <div class="arc-stat-card">
+        <strong id="stat-player">Tamu</strong>
+        <span>Akun Pemain</span>
+      </div>
+    </div>
 
-      <div id="char-grid" class="char-grid"></div>
+    <!-- 1. PILIH GAME (MASING-MASING HALAMAN SENDIRI) -->
+    <section class="arc-panel" style="margin-bottom:24px">
+      <span class="arc-pill">🎮 PILIH ARENA GAME</span>
+      <h2 style="margin:10px 0 4px">Masuk ke Halaman Game</h2>
+      <p class="arc-muted" style="margin:0">Setiap game memiliki halaman penuh sendiri. Tembus target skor untuk klaim <strong>+20 Poin &amp; +35 Saldo</strong>.</p>
 
-      <div class="custom-sprite-row">
-        <span class="muted" style="font-size:13px">Punya gambar karakter anime PNG transparan sendiri? Pasang langsung ke karakter aktif:</span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <label class="btn secondary" style="cursor:pointer;margin:0">
-            🖼️ Upload Karakter PNG
-            <input id="custom-char-upload" type="file" accept="image/png,image/webp,image/*" hidden>
-          </label>
-          <button id="custom-char-reset" type="button" class="btn secondary hidden">Reset Bawaan</button>
-        </div>
+      <div class="arc-games-grid">
+        <article class="arc-game-card">
+          <div>
+            <div class="arc-game-icon">🚀</div>
+            <h3 style="margin:12px 0 6px">Void Vanguard</h3>
+            <p class="arc-muted" style="font-size:14px;margin:0">Space bullet-hell shooter dengan gelombang musuh, EMP Nova, dan Dreadnought Boss setiap 3 wave.</p>
+          </div>
+          <div>
+            <p style="font:700 12px 'JetBrains Mono',monospace;color:#a3e635;margin:0 0 12px">TARGET KLAIM: 1.200 POIN</p>
+            <a href="/game-shooter.html" class="arc-btn arc-btn-primary" style="width:100%">Main Void Vanguard ↗</a>
+          </div>
+        </article>
+
+        <article class="arc-game-card">
+          <div>
+            <div class="arc-game-icon">⚡</div>
+            <h3 style="margin:12px 0 6px">Neon Runner 2099</h3>
+            <p class="arc-muted" style="font-size:14px;margin:0">Endless cyber platformer berkecepatan tinggi dengan Double Jump, Fast Slam, dan Energy Orb.</p>
+          </div>
+          <div>
+            <p style="font:700 12px 'JetBrains Mono',monospace;color:#a3e635;margin:0 0 12px">TARGET KLAIM: 600 METER</p>
+            <a href="/game-runner.html" class="arc-btn arc-btn-primary" style="width:100%">Main Neon Runner ↗</a>
+          </div>
+        </article>
+
+        <article class="arc-game-card">
+          <div>
+            <div class="arc-game-icon">🧱</div>
+            <h3 style="margin:12px 0 6px">Cyber Breaker DX</h3>
+            <p class="arc-muted" style="font-size:14px;margin:0">Hancurkan blok berlapis &amp; blok peledak TNT dengan kapsul Multi-Ball dan Wide Energy Paddle.</p>
+          </div>
+          <div>
+            <p style="font:700 12px 'JetBrains Mono',monospace;color:#a3e635;margin:0 0 12px">TARGET KLAIM: 1.000 POIN</p>
+            <a href="/game-breaker.html" class="arc-btn arc-btn-primary" style="width:100%">Main Cyber Breaker ↗</a>
+          </div>
+        </article>
       </div>
     </section>
 
-    <div class="game-switcher" role="tablist">
-      <button type="button" class="btn game-tab active" data-game="shooter">🚀 Void Vanguard</button>
-      <button type="button" class="btn game-tab" data-game="runner">⚡ Neon Runner 2099</button>
-      <button type="button" class="btn game-tab" data-game="breaker">🧱 Cyber Breaker DX</button>
-    </div>
-
-    <section class="arcade-stage">
-      <!-- GAME 1: VOID VANGUARD -->
-      <div id="pane-shooter" class="game-pane">
-        <div class="stage-head">
-          <div>
-            <h2>🚀 Void Vanguard</h2>
-            <p class="muted">Terbangkan karakter animemu melewati hujan peluru &amp; kalahkan Boss! Target klaim: <strong>1.200 Poin</strong>.</p>
-          </div>
-          <div class="stage-hud" id="shooter-hud">SKOR: 0 · WAVE: 1 · HP: 100%</div>
-        </div>
-        <div class="canvas-shell">
-          <canvas id="shooter-canvas" class="game-canvas" width="480" height="600"></canvas>
-          <div class="touch-controls">
-            <button id="shooter-start" type="button" class="btn primary">Mulai Misi ↗</button>
-            <button id="shooter-bomb" type="button" class="btn secondary">💥 EMP Nova (1)</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- GAME 2: NEON RUNNER 2099 -->
-      <div id="pane-runner" class="game-pane hidden">
-        <div class="stage-head">
-          <div>
-            <h2>⚡ Neon Runner 2099</h2>
-            <p class="muted">Lari melintasi kota cyber! Tap / Spasi untuk lompat 2x, Panah Bawah / S untuk menunduk. Target klaim: <strong>600m</strong>.</p>
-          </div>
-          <div class="stage-hud" id="runner-hud">JARAK: 0m · ORB: 0 · SPEED: 1.0x</div>
-        </div>
-        <div class="canvas-shell">
-          <canvas id="runner-canvas" class="game-canvas runner-canvas" width="720" height="340"></canvas>
-          <div class="touch-controls" style="max-width:720px">
-            <button id="runner-start" type="button" class="btn primary">Mulai Lari ↗</button>
-            <button id="runner-jump" type="button" class="btn secondary">▲ Lompat (2x)</button>
-            <button id="runner-duck" type="button" class="btn secondary">▼ Slam / Menunduk</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- GAME 3: CYBER BREAKER DX -->
-      <div id="pane-breaker" class="game-pane hidden">
-        <div class="stage-head">
-          <div>
-            <h2>🧱 Cyber Breaker DX</h2>
-            <p class="muted">Karakter animemu mengendalikan energy paddle untuk menghancurkan blok &amp; TNT! Target klaim: <strong>1.000 Poin</strong>.</p>
-          </div>
-          <div class="stage-hud" id="breaker-hud">SKOR: 0 · STAGE: 1 · NYAWA: 3</div>
-        </div>
-        <div class="canvas-shell">
-          <canvas id="breaker-canvas" class="game-canvas" width="480" height="580"></canvas>
-          <div class="touch-controls">
-            <button id="breaker-start" type="button" class="btn primary">Mulai Stage ↗</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="claim-box">
+    <!-- 2. KARAKTER UTAMA (PATEN / TIDAK BISA DIUBAH) -->
+    <section class="arc-panel" style="margin-bottom:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div>
-          <strong id="claim-eligibility">Capai target skor di salah satu game untuk membuka tombol klaim reward!</strong>
-          <p id="claim-status" class="status" aria-live="polite"></p>
+          <span class="arc-pill locked">🔒 KARAKTER UTAMA (BAWAAN)</span>
+          <h2 style="margin:10px 0 4px">Heroine Resmi Komunitas</h2>
+          <p class="arc-muted" style="margin:0;font-size:14px">Karakter utama bersifat paten dan tidak dapat diubah. Klik kartu untuk memakainya.</p>
         </div>
-        <button id="claim-reward-btn" type="button" class="btn primary" disabled>🎁 Klaim +20 Poin &amp; +35 Saldo</button>
       </div>
+      <div id="main-char-grid" class="arc-char-grid"></div>
+    </section>
+
+    <!-- 3. STUDIO KARAKTER CUSTOM -->
+    <section class="arc-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <span class="arc-pill custom">✨ KARAKTER CUSTOM</span>
+          <h2 style="margin:10px 0 4px">Buat &amp; Kelola Karakter Sendiri</h2>
+          <p class="arc-muted" style="margin:0;font-size:14px">Beri nama, julukan, foto dari galeri, warna aura, dan pilih skill pasifnya.</p>
+        </div>
+        <button id="custom-form-reset" type="button" class="arc-btn hidden">+ Buat Karakter Baru</button>
+      </div>
+
+      <form id="custom-char-form" class="arc-form-grid">
+        <input type="hidden" id="custom-id">
+        <label class="arc-field">
+          Nama Karakter *
+          <input id="custom-name" class="arc-input" required maxlength="28" placeholder="Contoh: Miku / Rimuru / Nama Kamu">
+        </label>
+        <label class="arc-field">
+          Julukan / Title
+          <input id="custom-title" class="arc-input" maxlength="32" placeholder="Contoh: Cyber Idol / Shadow Mage">
+        </label>
+        <label class="arc-field">
+          Foto Karakter (PNG / JPG / WebP)
+          <input id="custom-photo" class="arc-input" type="file" accept="image/*">
+        </label>
+        <label class="arc-field">
+          Spesialisasi Skill Pasif
+          <select id="custom-skill" class="arc-select"></select>
+        </label>
+        <label class="arc-field">
+          Warna Aura &amp; Tembakan
+          <input id="custom-color" class="arc-input" type="color" value="#a855f7" style="height:44px;padding:4px">
+        </label>
+        <div class="arc-field" style="justify-content:flex-end">
+          <div style="display:flex;align-items:center;gap:12px">
+            <canvas id="custom-live-preview" class="arc-avatar-canvas" width="80" height="80"></canvas>
+            <div style="font-size:12px" class="arc-muted">Pratinjau langsung karakter custom kamu.</div>
+          </div>
+        </div>
+        <div class="arc-field full" style="flex-direction:row;gap:10px;flex-wrap:wrap">
+          <button type="submit" id="custom-submit-btn" class="arc-btn arc-btn-lime">💾 Simpan &amp; Pakai Karakter Custom</button>
+          <button type="button" id="custom-clear-photo" class="arc-btn">Hapus Foto (Pakai Chibi)</button>
+        </div>
+      </form>
+      <p id="custom-form-status" class="arc-status" aria-live="polite"></p>
+
+      <h3 style="margin:24px 0 8px">Daftar Karakter Custom Tersimpan</h3>
+      <div id="custom-char-grid" class="arc-char-grid"></div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <span>© <span id="year"></span> — Grup Pemuda`友</span>
-      <a href="/saldo.html">Ke Toko &amp; Dompet →</a>
-    </div>
-  </footer>
+  <script type="module">
+    import {
+      MAIN_CHARACTERS,
+      SKILL_PRESETS,
+      getCustomCharacters,
+      getActiveCharacter,
+      setActiveCharacterId,
+      upsertCustomCharacter,
+      deleteCustomCharacter,
+      compressCharacterPhoto,
+      drawAnimeCharacter,
+      getArcadeAccountState,
+      isSfxEnabled,
+      toggleSfx,
+      SFX
+    } from "./arcade-core.js";
 
-  <script type="module" src="/site-background.js"></script>
-  <script type="module" src="/game.js"></script>
-  <script type="module" src="/smooth-scroll.js"></script>
+    const $ = s => document.querySelector(s);
+    let pendingPhotoDataUrl = undefined;
+
+    // SFX button
+    const sfxBtn = $("#sfx-btn");
+    sfxBtn.textContent = isSfxEnabled() ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+    sfxBtn.addEventListener("click", () => {
+      sfxBtn.textContent = toggleSfx() ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+    });
+
+    // Populate skill select
+    const skillSelect = $("#custom-skill");
+    Object.entries(SKILL_PRESETS).forEach(([key, val]) => {
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = val.label;
+      skillSelect.appendChild(opt);
+    });
+
+    function updateLivePreview() {
+      const canvas = $("#custom-live-preview");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const color = $("#custom-color").value || "#a855f7";
+      drawAnimeCharacter(ctx, {
+        accentColor: color,
+        hairColor: color,
+        hairShade: "#1e1b4b",
+        outfitColor: "#1e293b",
+        eyeLeft: color,
+        eyeRight: color,
+        hat: "ribbon",
+        photoDataUrl: pendingPhotoDataUrl || null
+      }, 40, 46, { scale: 1.3 });
+    }
+
+    $("#custom-color").addEventListener("input", updateLivePreview);
+
+    $("#custom-photo").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        $("#custom-form-status").textContent = "Memproses foto karakter…";
+        pendingPhotoDataUrl = await compressCharacterPhoto(file);
+        updateLivePreview();
+        $("#custom-form-status").textContent = "Foto siap dipakai!";
+      } catch (err) {
+        $("#custom-form-status").textContent = err.message;
+      }
+    });
+
+    $("#custom-clear-photo").addEventListener("click", () => {
+      pendingPhotoDataUrl = null;
+      $("#custom-photo").value = "";
+      updateLivePreview();
+    });
+
+    function resetCustomForm() {
+      $("#custom-id").value = "";
+      $("#custom-name").value = "";
+      $("#custom-title").value = "";
+      $("#custom-skill").value = "score_master";
+      $("#custom-color").value = "#a855f7";
+      $("#custom-photo").value = "";
+      pendingPhotoDataUrl = null;
+      $("#custom-submit-btn").textContent = "💾 Simpan & Pakai Karakter Custom";
+      $("#custom-form-reset").classList.add("hidden");
+      updateLivePreview();
+    }
+
+    $("#custom-form-reset").addEventListener("click", resetCustomForm);
+
+    $("#custom-char-form").addEventListener("submit", e => {
+      e.preventDefault();
+      try {
+        const saved = upsertCustomCharacter({
+          id: $("#custom-id").value || null,
+          name: $("#custom-name").value,
+          title: $("#custom-title").value,
+          skillId: $("#custom-skill").value,
+          accentColor: $("#custom-color").value,
+          photoDataUrl: pendingPhotoDataUrl
+        });
+        SFX.powerup();
+        $("#custom-form-status").textContent = `Karakter "${saved.name}" tersimpan dan sedang aktif!`;
+        resetCustomForm();
+        renderAllCharacters();
+      } catch (err) {
+        $("#custom-form-status").textContent = err.message;
+      }
+    });
+
+    function createCharCard(char, activeId) {
+      const isSelected = char.id === activeId;
+      const card = document.createElement("div");
+      card.className = `arc-char-card${isSelected ? " active" : ""}`;
+      card.innerHTML = `
+        <div>
+          <div class="arc-char-header">
+            <canvas class="arc-avatar-canvas" width="76" height="76"></canvas>
+            <div>
+              <span class="arc-pill ${char.isMain ? "locked" : "custom"}" style="margin-bottom:4px">
+                ${char.isMain ? "🔒 UTAMA" : "✨ CUSTOM"}
+              </span>
+              <strong style="display:block;font-size:17px">${char.name}</strong>
+              <small style="color:#94a3b8">${char.title}</small>
+            </div>
+          </div>
+          <p style="font-size:13px;color:#cbd5e1;margin:12px 0 0">${char.skillText}</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="arc-btn ${isSelected ? "arc-btn-lime" : "arc-btn-primary"}" data-select style="flex:1">
+            ${isSelected ? "✓ Dipakai" : "Pilih Karakter"}
+          </button>
+          ${char.isMain ? "" : `
+            <button type="button" class="arc-btn" data-edit title="Edit karakter custom">✏️</button>
+            <button type="button" class="arc-btn arc-btn-danger" data-del title="Hapus karakter custom">🗑️</button>
+          `}
+        </div>
+      `;
+
+      const cv = card.querySelector("canvas");
+      drawAnimeCharacter(cv.getContext("2d"), char, 38, 44, { scale: 1.25 });
+
+      card.querySelector("[data-select]").addEventListener("click", () => {
+        setActiveCharacterId(char.id);
+        SFX.powerup();
+        renderAllCharacters();
+      });
+
+      if (!char.isMain) {
+        card.querySelector("[data-edit]").addEventListener("click", () => {
+          $("#custom-id").value = char.id;
+          $("#custom-name").value = char.name;
+          $("#custom-title").value = char.title;
+          $("#custom-skill").value = char.skillId || "score_master";
+          $("#custom-color").value = char.accentColor || "#a855f7";
+          pendingPhotoDataUrl = char.photoDataUrl || null;
+          $("#custom-submit-btn").textContent = "💾 Update Karakter Custom";
+          $("#custom-form-reset").classList.remove("hidden");
+          updateLivePreview();
+          $("#custom-char-form").scrollIntoView({ behavior: "smooth" });
+        });
+
+        card.querySelector("[data-del]").addEventListener("click", () => {
+          if (!confirm(`Hapus karakter custom "${char.name}"?`)) return;
+          deleteCustomCharacter(char.id);
+          renderAllCharacters();
+        });
+      }
+
+      return card;
+    }
+
+    function renderAllCharacters() {
+      const active = getActiveCharacter();
+      $("#stat-active-char").textContent = active.name;
+
+      const mainGrid = $("#main-char-grid");
+      mainGrid.innerHTML = "";
+      MAIN_CHARACTERS.forEach(c => mainGrid.appendChild(createCharCard(c, active.id)));
+
+      const customGrid = $("#custom-char-grid");
+      const customs = getCustomCharacters();
+      customGrid.innerHTML = "";
+      if (!customs.length) {
+        customGrid.innerHTML = `<p class="arc-muted" style="grid-column:1/-1">Belum ada karakter custom. Buat karakter pertamamu lewat formulir di atas!</p>`;
+      } else {
+        customs.forEach(c => customGrid.appendChild(createCharCard(c, active.id)));
+      }
+    }
+
+    async function init() {
+      updateLivePreview();
+      renderAllCharacters();
+      const acc = await getArcadeAccountState();
+      $("#stat-player").textContent = acc.displayName;
+      $("#stat-claims").textContent = acc.user ? `${Math.max(0, 3 - acc.claimsUsed)} / 3` : "Login Dulu";
+    }
+
+    init();
+  </script>
 </body>
 </html>
