@@ -4,6 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#060608">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <meta name="description" content="Dompet poin, toko virtual, misi, level, dan hadiah komunitas Grup Pemuda">
   <title>Ekonomi Komunitas — Grup Pemuda友</title>
   <link rel="stylesheet" href="/styles.css">
@@ -196,5 +202,12 @@
   <script type="module" src="/saldo.js"></script>
   <script type="module" src="/global-member-profile.js"></script>
   <script type="module" src="/smooth-scroll.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () =>
+        navigator.serviceWorker.register('/sw.js').catch(e => console.warn('PWA service worker:', e))
+      );
+    }
+  </script>
 </body>
 </html>
