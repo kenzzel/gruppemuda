@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#060608">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -67,6 +67,7 @@
     <nav id="main-nav">
       <a href="#grup">🄶🅁🅄🄿</a>
       <a href="/channels.html">🄲🄷🄰🄽🄽🄴🄻</a>
+      <a href="/game.html">🎮 🄰🅁🄲🄰🄳🄴</a>
       <a href="/leaderboard.html">🏆 🄻🄴🄰🄳🄴🅁🄱🄾🄰🅁🄳</a>
       <a href="/saldo.html">💰 🅂🄷🄾🄿</a>
       <a href="#intro">🄸🄽🅃🅁🄾</a>
@@ -92,7 +93,9 @@
       <p>Tempat berkumpulnya para pencari teman, pecinta hobi, dan jiwa-jiwa satu frekuensi. Temukan grupmu, kenalan baru, dan tumbuh bersama.</p>
       <div class="hero-actions">
         <a class="btn primary" href="#grup">𝙅𝙀𝙇𝘼𝙅𝘼𝙃𝙄 𝙆𝙊𝙈𝙐𝙉𝙄𝙏𝘼𝙎 ↗</a>
+        <a class="btn secondary" href="/game.html">🎮 𝘼𝙉𝙄𝙈𝙀 𝘼𝙍𝘾𝘼𝘿𝙀 ↗</a>
         <a class="btn secondary" href="/register.html">𝙂𝘼𝘽𝙐𝙉𝙂 𝙎𝙀𝙆𝘼𝙍𝘼𝙉𝙂 ↗</a>
+        <button id="pwa-install-btn" class="btn secondary hidden" type="button">📲 𝙄𝙉𝙎𝙏𝘼𝙇𝙇 𝘼𝙋𝙇𝙄𝙆𝘼𝙎𝙄</button>
       </div>
       <div class="hero-stats">
         <div><strong id="visitor-count">—</strong><span>𝙿𝙴𝙽𝙶𝚄𝙽𝙹𝚄𝙽𝙶</span></div>
@@ -192,12 +195,9 @@
   <script type="module" src="/app.js"></script>
   <script type="module" src="/global-member-profile.js"></script>
   <script type="module" src="/smooth-scroll.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () =>
-        navigator.serviceWorker.register('/sw.js').catch(e => console.warn('PWA service worker:', e))
-      );
-    }
+  <script type="module">
+    import { initInstallButton } from "/pwa.js";
+    initInstallButton();
   </script>
 </body>
 </html>
