@@ -1,5 +1,9 @@
-const CACHE_NAME = "gp-anime-arcade-v2";
+const CACHE_NAME = "gp-full-app-v3";
 const APP_ASSETS = [
+  "/",
+  "/index.html",
+  "/saldo.html",
+  "/leaderboard.html",
   "/game.html",
   "/game-shooter.html",
   "/game-runner.html",
