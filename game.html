@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#070812">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <title>Anime Arcade Lobby &amp; Chibi Studio | — Grup Pemuda`友</title>
   <link rel="stylesheet" href="/arcade.css">
   <style>
@@ -89,6 +94,10 @@
           Leaderboard
         </a>
         <button id="sfx-btn" type="button" class="arc-btn"></button>
+        <button id="pwa-install-btn" type="button" class="arc-btn arc-btn-lime hidden">
+          <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Install Aplikasi
+        </button>
       </nav>
     </div>
   </header>
@@ -419,6 +428,9 @@
       toggleSfx,
       SFX
     } from "./arcade-core.js?v=4";
+    import { initInstallButton } from "./pwa.js";
+
+    initInstallButton();
 
     const $ = s => document.querySelector(s);
     let pendingPhotoDataUrl = null;
@@ -436,7 +448,6 @@
 
     $("#custom-submit-btn").innerHTML = `${svgIcon("save")} Simpan &amp; Pakai Karakter`;
 
-    // Quick color swatches
     document.querySelectorAll(".swatch-row").forEach(row => {
       const targetInput = document.getElementById(row.dataset.target);
       row.querySelectorAll(".swatch-btn").forEach(btn => {
@@ -446,7 +457,6 @@
       });
     });
 
-    // Pose switcher
     document.querySelectorAll("[data-pose]").forEach(btn => {
       btn.addEventListener("click", () => {
         previewPose = btn.dataset.pose;
@@ -455,7 +465,6 @@
       });
     });
 
-    // Populate skill options
     const skillSelect = $("#custom-skill");
     Object.entries(SKILL_PRESETS).forEach(([key, val]) => {
       const opt = document.createElement("option");
