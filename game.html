@@ -4,8 +4,69 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#070812">
-  <title>Anime Arcade Lobby &amp; Karakter | — Grup Pemuda`友</title>
+  <title>Anime Arcade Lobby &amp; Chibi Studio | — Grup Pemuda`友</title>
   <link rel="stylesheet" href="/arcade.css">
+  <style>
+    .maker-layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 20px;
+      margin-top: 18px;
+      align-items: start;
+    }
+    .maker-stage {
+      position: sticky;
+      top: 84px;
+      border-radius: 18px;
+      border: 1px solid var(--arc-border);
+      background: radial-gradient(circle at 50% 35%, rgba(168, 85, 247, 0.24), rgba(7, 8, 18, 0.96));
+      padding: 18px;
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .maker-stage canvas {
+      width: 190px;
+      height: 190px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #060711;
+    }
+    .pose-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .pose-pills button {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+    .pose-pills button.active {
+      border-color: var(--arc-lime);
+      color: var(--arc-lime);
+    }
+    .swatch-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      padding: 0;
+    }
+    @media (max-width: 860px) {
+      .maker-layout { grid-template-columns: 1fr; }
+      .maker-stage { position: static; }
+    }
+  </style>
 </head>
 <body>
   <header class="arc-nav">
@@ -24,12 +85,10 @@
   </header>
 
   <main class="arc-wrap" style="padding:28px 0 72px">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
-      <div>
-        <span class="arc-pill">✦ CHARACTER &amp; GAME SELECTOR</span>
-        <h1 style="margin:10px 0 6px;font-size:clamp(28px,4vw,42px)">Anime Arcade Studio</h1>
-        <p class="arc-muted" style="margin:0">Pilih karakter utama bawaan atau rakit karakter custom dengan foto &amp; namamu sendiri, lalu masuk ke arena game!</p>
-      </div>
+    <div>
+      <span class="arc-pill">✦ ANIME CHARACTER &amp; GAME STUDIO</span>
+      <h1 style="margin:10px 0 6px;font-size:clamp(28px,4vw,42px)">Anime Arcade Studio</h1>
+      <p class="arc-muted" style="margin:0">Pilih karakter utama bawaan atau kustomisasi penuh rambut, poni, mata, kostum, topi, dan skill karaktermu sendiri!</p>
     </div>
 
     <div class="arc-stats">
@@ -47,7 +106,7 @@
       </div>
     </div>
 
-    <!-- 1. PILIH GAME (MASING-MASING HALAMAN SENDIRI) -->
+    <!-- 1. PILIH GAME -->
     <section class="arc-panel" style="margin-bottom:24px">
       <span class="arc-pill">🎮 PILIH ARENA GAME</span>
       <h2 style="margin:10px 0 4px">Masuk ke Halaman Game</h2>
@@ -94,63 +153,203 @@
 
     <!-- 2. KARAKTER UTAMA (PATEN / TIDAK BISA DIUBAH) -->
     <section class="arc-panel" style="margin-bottom:24px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <div>
-          <span class="arc-pill locked">🔒 KARAKTER UTAMA (BAWAAN)</span>
-          <h2 style="margin:10px 0 4px">Heroine Resmi Komunitas</h2>
-          <p class="arc-muted" style="margin:0;font-size:14px">Karakter utama bersifat paten dan tidak dapat diubah. Klik kartu untuk memakainya.</p>
-        </div>
-      </div>
+      <span class="arc-pill locked">🔒 KARAKTER UTAMA (BAWAAN)</span>
+      <h2 style="margin:10px 0 4px">Heroine Resmi Komunitas</h2>
+      <p class="arc-muted" style="margin:0;font-size:14px">Karakter utama bersifat paten dan tidak dapat diubah. Klik untuk memakainya.</p>
       <div id="main-char-grid" class="arc-char-grid"></div>
     </section>
 
-    <!-- 3. STUDIO KARAKTER CUSTOM -->
+    <!-- 3. ANIME CHIBI CHARACTER MAKER -->
     <section class="arc-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div>
-          <span class="arc-pill custom">✨ KARAKTER CUSTOM</span>
-          <h2 style="margin:10px 0 4px">Buat &amp; Kelola Karakter Sendiri</h2>
-          <p class="arc-muted" style="margin:0;font-size:14px">Beri nama, julukan, foto dari galeri, warna aura, dan pilih skill pasifnya.</p>
+          <span class="arc-pill custom">✨ FULL ANIME CHIBI MAKER</span>
+          <h2 style="margin:10px 0 4px">Kustomisasi Karakter dari Kepala sampai Kaki</h2>
+          <p class="arc-muted" style="margin:0;font-size:14px">Atur gaya rambut, poni, warna rambut, bentuk &amp; warna mata, kostum, topi, dan aksesoris wajah sesukamu!</p>
         </div>
         <button id="custom-form-reset" type="button" class="arc-btn hidden">+ Buat Karakter Baru</button>
       </div>
 
-      <form id="custom-char-form" class="arc-form-grid">
-        <input type="hidden" id="custom-id">
-        <label class="arc-field">
-          Nama Karakter *
-          <input id="custom-name" class="arc-input" required maxlength="28" placeholder="Contoh: Miku / Rimuru / Nama Kamu">
-        </label>
-        <label class="arc-field">
-          Julukan / Title
-          <input id="custom-title" class="arc-input" maxlength="32" placeholder="Contoh: Cyber Idol / Shadow Mage">
-        </label>
-        <label class="arc-field">
-          Foto Karakter (PNG / JPG / WebP)
-          <input id="custom-photo" class="arc-input" type="file" accept="image/*">
-        </label>
-        <label class="arc-field">
-          Spesialisasi Skill Pasif
-          <select id="custom-skill" class="arc-select"></select>
-        </label>
-        <label class="arc-field">
-          Warna Aura &amp; Tembakan
-          <input id="custom-color" class="arc-input" type="color" value="#a855f7" style="height:44px;padding:4px">
-        </label>
-        <div class="arc-field" style="justify-content:flex-end">
-          <div style="display:flex;align-items:center;gap:12px">
-            <canvas id="custom-live-preview" class="arc-avatar-canvas" width="80" height="80"></canvas>
-            <div style="font-size:12px" class="arc-muted">Pratinjau langsung karakter custom kamu.</div>
+      <div class="maker-layout">
+        <!-- Live Preview Animasi Chibi -->
+        <div class="maker-stage">
+          <canvas id="custom-live-preview" width="190" height="190"></canvas>
+          <div>
+            <strong id="preview-name-label" style="display:block;font-size:17px">Karakter Baru</strong>
+            <small id="preview-title-label" class="arc-muted">Custom Hero</small>
           </div>
+          <div class="pose-pills">
+            <button type="button" class="arc-btn active" data-pose="idle">🧍 Idle</button>
+            <button type="button" class="arc-btn" data-pose="run">🏃 Lari</button>
+            <button type="button" class="arc-btn" data-pose="broom">🧹 Terbang</button>
+          </div>
+          <button type="button" id="custom-random-btn" class="arc-btn" style="width:100%">🎲 Acak Semua Gaya</button>
         </div>
-        <div class="arc-field full" style="flex-direction:row;gap:10px;flex-wrap:wrap">
-          <button type="submit" id="custom-submit-btn" class="arc-btn arc-btn-lime">💾 Simpan &amp; Pakai Karakter Custom</button>
-          <button type="button" id="custom-clear-photo" class="arc-btn">Hapus Foto (Pakai Chibi)</button>
-        </div>
-      </form>
+
+        <!-- Form Kustomisasi Lengkap -->
+        <form id="custom-char-form" class="arc-form-grid" style="margin-top:0">
+          <input type="hidden" id="custom-id">
+
+          <label class="arc-field">
+            Nama Karakter *
+            <input id="custom-name" class="arc-input" required maxlength="28" placeholder="Contoh: Ken / El / Miku / Rimuru">
+          </label>
+
+          <label class="arc-field">
+            Julukan / Title
+            <input id="custom-title" class="arc-input" maxlength="32" placeholder="Contoh: Cyber Mage / Shadow Knight">
+          </label>
+
+          <label class="arc-field">
+            Gaya Rambut Belakang
+            <select id="custom-hair-style" class="arc-select">
+              <option value="long">Long Hair (Terurai Panjang)</option>
+              <option value="twintail">Twintails (Kuncir Dua)</option>
+              <option value="ponytail">Ponytail (Kuncir Kuda)</option>
+              <option value="bob">Short Bob (Pendek Rapi)</option>
+              <option value="spiky">Spiky Shonen (Runcing Anime)</option>
+              <option value="wolf">Wolf Cut (Berlayer)</option>
+            </select>
+          </label>
+
+          <label class="arc-field">
+            Model Poni Depan
+            <select id="custom-bangs-style" class="arc-select">
+              <option value="sharp">Poni Lancip Anime</option>
+              <option value="blunt">Poni Rata (Blunt Cut)</option>
+              <option value="curtain">Belah Tengah (Curtain)</option>
+              <option value="side">Poni Samping (Side Sweep)</option>
+            </select>
+          </label>
+
+          <label class="arc-field">
+            Warna Rambut
+            <input id="custom-hair-color" class="arc-input" type="color" value="#38bdf8" style="height:42px;padding:4px">
+            <div class="swatch-row" data-target="custom-hair-color">
+              <button type="button" class="swatch-btn" style="background:#18181b" data-val="#18181b" title="Hitam"></button>
+              <button type="button" class="swatch-btn" style="background:#f8fafc" data-val="#f8fafc" title="Silver Putih"></button>
+              <button type="button" class="swatch-btn" style="background:#fde047" data-val="#fde047" title="Pirang"></button>
+              <button type="button" class="swatch-btn" style="background:#38bdf8" data-val="#38bdf8" title="Biru Langit"></button>
+              <button type="button" class="swatch-btn" style="background:#f472b6" data-val="#f472b6" title="Pink Sakura"></button>
+              <button type="button" class="swatch-btn" style="background:#ef4444" data-val="#ef4444" title="Merah Crimson"></button>
+              <button type="button" class="swatch-btn" style="background:#34d399" data-val="#34d399" title="Hijau Mint"></button>
+            </div>
+          </label>
+
+          <label class="arc-field">
+            Bentuk Mata &amp; Ekspresi
+            <select id="custom-eye-style" class="arc-select">
+              <option value="sparkle">✨ Besar Berbinar (Kawaii)</option>
+              <option value="cool">⚡ Tajam / Cool (Tsundere)</option>
+              <option value="gentle">🌙 Lembut / Tenang (Kuudere)</option>
+              <option value="happy">😊 Ceria Tersenyum (^ ^)</option>
+            </select>
+          </label>
+
+          <label class="arc-field">
+            Warna Mata Kiri
+            <input id="custom-eye-left" class="arc-input" type="color" value="#38bdf8" style="height:42px;padding:4px">
+          </label>
+
+          <label class="arc-field">
+            Warna Mata Kanan (Bisa Beda / Heterochromia)
+            <input id="custom-eye-right" class="arc-input" type="color" value="#facc15" style="height:42px;padding:4px">
+          </label>
+
+          <label class="arc-field">
+            Model Kostum / Baju
+            <select id="custom-outfit-style" class="arc-select">
+              <option value="uniform">Seragam Akademi (Sailor / Dasi)</option>
+              <option value="hoodie">Cyber Hoodie Jaket</option>
+              <option value="dress">Gaun Fantasy / Dress</option>
+              <option value="cloak">Jubah Petualang RPG</option>
+              <option value="kimono">Kimono Modern + Obi</option>
+              <option value="armor">Armor Ksatria Cyber</option>
+            </select>
+          </label>
+
+          <label class="arc-field">
+            Warna Utama Baju
+            <input id="custom-outfit-color" class="arc-input" type="color" value="#1e293b" style="height:42px;padding:4px">
+            <div class="swatch-row" data-target="custom-outfit-color">
+              <button type="button" class="swatch-btn" style="background:#0f172a" data-val="#0f172a"></button>
+              <button type="button" class="swatch-btn" style="background:#991b1b" data-val="#991b1b"></button>
+              <button type="button" class="swatch-btn" style="background:#1e3a8a" data-val="#1e3a8a"></button>
+              <button type="button" class="swatch-btn" style="background:#14532d" data-val="#14532d"></button>
+              <button type="button" class="swatch-btn" style="background:#701a75" data-val="#701a75"></button>
+              <button type="button" class="swatch-btn" style="background:#f8fafc" data-val="#f8fafc"></button>
+            </div>
+          </label>
+
+          <label class="arc-field">
+            Topi / Hiasan Kepala
+            <select id="custom-hat" class="arc-select">
+              <option value="neko">🐱 Telinga Kucing (Neko Ears)</option>
+              <option value="kitsune">🦊 Telinga Rubah (Kitsune)</option>
+              <option value="horns">😈 Tanduk Oni / Demon</option>
+              <option value="ribbon">🎀 Pita Anime</option>
+              <option value="witch">🧙 Topi Penyihir</option>
+              <option value="halo">😇 Halo Malaikat</option>
+              <option value="crown">👑 Mahkota Emas</option>
+              <option value="headphone">🎧 Cyber Headphone</option>
+              <option value="cap">🧢 Topi Cap</option>
+              <option value="none">Tanpa Topi / Hiasan</option>
+            </select>
+          </label>
+
+          <label class="arc-field">
+            Aksesori Wajah
+            <select id="custom-face-acc" class="arc-select">
+              <option value="none">Tanpa Aksesoris Wajah</option>
+              <option value="glasses">👓 Kacamata Bulat</option>
+              <option value="visor">🕶️ Cyber Visor Neon</option>
+              <option value="bandaid">🩹 Plester Pipi Anime</option>
+              <option value="mask">😷 Masker Hitam</option>
+            </select>
+          </label>
+
+          <label class="arc-field">
+            Warna Kulit
+            <select id="custom-skin" class="arc-select">
+              <option value="#ffe8d9">Natural Anime</option>
+              <option value="#fff1e6">Porcelain Cerah</option>
+              <option value="#f1c29b">Warm Tan</option>
+            </select>
+          </label>
+
+          <label class="arc-field">
+            Warna Aksen, Sepatu &amp; Sihir
+            <input id="custom-color" class="arc-input" type="color" value="#a3e635" style="height:42px;padding:4px">
+          </label>
+
+          <label class="arc-field full">
+            Spesialisasi Skill Pasif di dalam Game
+            <select id="custom-skill" class="arc-select"></select>
+          </label>
+
+          <label class="arc-field">
+            Upload Foto Wajah / PNG (Opsional)
+            <input id="custom-photo" class="arc-input" type="file" accept="image/*">
+          </label>
+
+          <label class="arc-field">
+            Mode Foto (Jika Upload)
+            <select id="custom-photo-mode" class="arc-select">
+              <option value="none">Pakai Wajah Anime Chibi</option>
+              <option value="face">Tempel Foto ke Kepala Chibi</option>
+              <option value="sprite">Full Sprite PNG Transparan</option>
+            </select>
+          </label>
+
+          <div class="arc-field full" style="flex-direction:row;gap:10px;flex-wrap:wrap">
+            <button type="submit" id="custom-submit-btn" class="arc-btn arc-btn-lime">💾 Simpan &amp; Pakai Karakter</button>
+            <button type="button" id="custom-clear-photo" class="arc-btn">Hapus Foto</button>
+          </div>
+        </form>
+      </div>
       <p id="custom-form-status" class="arc-status" aria-live="polite"></p>
 
-      <h3 style="margin:24px 0 8px">Daftar Karakter Custom Tersimpan</h3>
+      <h3 style="margin:26px 0 8px">Daftar Karakter Custom Tersimpan</h3>
       <div id="custom-char-grid" class="arc-char-grid"></div>
     </section>
   </main>
@@ -170,19 +369,38 @@
       isSfxEnabled,
       toggleSfx,
       SFX
-    } from "./arcade-core.js";
+    } from "./arcade-core.js?v=3";
 
     const $ = s => document.querySelector(s);
-    let pendingPhotoDataUrl = undefined;
+    let pendingPhotoDataUrl = null;
+    let previewPose = "idle";
 
-    // SFX button
     const sfxBtn = $("#sfx-btn");
     sfxBtn.textContent = isSfxEnabled() ? "🔊 SFX: ON" : "🔇 SFX: OFF";
     sfxBtn.addEventListener("click", () => {
       sfxBtn.textContent = toggleSfx() ? "🔊 SFX: ON" : "🔇 SFX: OFF";
     });
 
-    // Populate skill select
+    // Quick color swatches
+    document.querySelectorAll(".swatch-row").forEach(row => {
+      const targetInput = document.getElementById(row.dataset.target);
+      row.querySelectorAll(".swatch-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (targetInput) targetInput.value = btn.dataset.val;
+        });
+      });
+    });
+
+    // Pose switcher
+    document.querySelectorAll("[data-pose]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        previewPose = btn.dataset.pose;
+        document.querySelectorAll("[data-pose]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    // Populate skill options
     const skillSelect = $("#custom-skill");
     Object.entries(SKILL_PRESETS).forEach(([key, val]) => {
       const opt = document.createElement("option");
@@ -191,33 +409,57 @@
       skillSelect.appendChild(opt);
     });
 
-    function updateLivePreview() {
-      const canvas = $("#custom-live-preview");
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const color = $("#custom-color").value || "#a855f7";
-      drawAnimeCharacter(ctx, {
-        accentColor: color,
-        hairColor: color,
-        hairShade: "#1e1b4b",
-        outfitColor: "#1e293b",
-        eyeLeft: color,
-        eyeRight: color,
-        hat: "ribbon",
-        photoDataUrl: pendingPhotoDataUrl || null
-      }, 40, 46, { scale: 1.3 });
+    function getDraftCharacterData() {
+      return {
+        name: $("#custom-name").value.trim() || "Karakter Baru",
+        title: $("#custom-title").value.trim() || "Custom Hero",
+        skinTone: $("#custom-skin").value,
+        hairStyle: $("#custom-hair-style").value,
+        bangsStyle: $("#custom-bangs-style").value,
+        hairColor: $("#custom-hair-color").value,
+        eyeStyle: $("#custom-eye-style").value,
+        eyeLeft: $("#custom-eye-left").value,
+        eyeRight: $("#custom-eye-right").value,
+        outfitStyle: $("#custom-outfit-style").value,
+        outfitColor: $("#custom-outfit-color").value,
+        hat: $("#custom-hat").value,
+        faceAcc: $("#custom-face-acc").value,
+        accentColor: $("#custom-color").value,
+        photoMode: pendingPhotoDataUrl ? $("#custom-photo-mode").value : "none",
+        photoDataUrl: pendingPhotoDataUrl
+      };
     }
 
-    $("#custom-color").addEventListener("input", updateLivePreview);
+    // Live Preview 60 FPS
+    const previewCanvas = $("#custom-live-preview");
+    const previewCtx = previewCanvas.getContext("2d");
+    function animatePreview(now) {
+      const t = now / 1000;
+      const draft = getDraftCharacterData();
+      $("#preview-name-label").textContent = draft.name;
+      $("#preview-title-label").textContent = draft.title;
+
+      previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      drawAnimeCharacter(previewCtx, draft, 95, 104, {
+        scale: 2.45,
+        time: t,
+        running: previewPose === "run",
+        broom: previewPose === "broom"
+      });
+      requestAnimationFrame(animatePreview);
+    }
+    requestAnimationFrame(animatePreview);
 
     $("#custom-photo").addEventListener("change", async e => {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        $("#custom-form-status").textContent = "Memproses foto karakter…";
+        $("#custom-form-status").textContent = "Memproses foto…";
         pendingPhotoDataUrl = await compressCharacterPhoto(file);
-        updateLivePreview();
-        $("#custom-form-status").textContent = "Foto siap dipakai!";
+        if ($("#custom-photo-mode").value === "none") {
+          $("#custom-photo-mode").value = "face";
+        }
+        $("#custom-form-status").textContent = "Foto berhasil dipasang!";
       } catch (err) {
         $("#custom-form-status").textContent = err.message;
       }
@@ -226,20 +468,53 @@
     $("#custom-clear-photo").addEventListener("click", () => {
       pendingPhotoDataUrl = null;
       $("#custom-photo").value = "";
-      updateLivePreview();
+      $("#custom-photo-mode").value = "none";
+      $("#custom-form-status").textContent = "Foto dihapus, kembali ke wajah chibi.";
+    });
+
+    $("#custom-random-btn").addEventListener("click", () => {
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      const hairColors = ["#18181b", "#f8fafc", "#fde047", "#38bdf8", "#f472b6", "#ef4444", "#34d399", "#fb923c"];
+      const outfitColors = ["#0f172a", "#991b1b", "#1e3a8a", "#14532d", "#701a75", "#78350f", "#f8fafc"];
+      const eyeColors = ["#38bdf8", "#ef4444", "#facc15", "#a855f7", "#22c55e", "#f97316"];
+
+      $("#custom-hair-style").value = pick(["long", "twintail", "ponytail", "bob", "spiky", "wolf"]);
+      $("#custom-bangs-style").value = pick(["sharp", "blunt", "curtain", "side"]);
+      $("#custom-hair-color").value = pick(hairColors);
+      $("#custom-eye-style").value = pick(["sparkle", "cool", "gentle", "happy"]);
+      const eye = pick(eyeColors);
+      $("#custom-eye-left").value = eye;
+      $("#custom-eye-right").value = Math.random() < 0.3 ? pick(eyeColors) : eye;
+      $("#custom-outfit-style").value = pick(["uniform", "hoodie", "dress", "cloak", "kimono", "armor"]);
+      $("#custom-outfit-color").value = pick(outfitColors);
+      $("#custom-hat").value = pick(["neko", "kitsune", "horns", "ribbon", "witch", "halo", "crown", "headphone", "cap", "none"]);
+      $("#custom-face-acc").value = pick(["none", "none", "glasses", "visor", "bandaid", "mask"]);
+      $("#custom-color").value = pick(["#a3e635", "#38bdf8", "#fb7185", "#facc15", "#c084fc", "#34d399"]);
+      SFX.bounce();
     });
 
     function resetCustomForm() {
       $("#custom-id").value = "";
       $("#custom-name").value = "";
       $("#custom-title").value = "";
+      $("#custom-hair-style").value = "long";
+      $("#custom-bangs-style").value = "sharp";
+      $("#custom-hair-color").value = "#38bdf8";
+      $("#custom-eye-style").value = "sparkle";
+      $("#custom-eye-left").value = "#38bdf8";
+      $("#custom-eye-right").value = "#facc15";
+      $("#custom-outfit-style").value = "uniform";
+      $("#custom-outfit-color").value = "#1e293b";
+      $("#custom-hat").value = "neko";
+      $("#custom-face-acc").value = "none";
+      $("#custom-skin").value = "#ffe8d9";
       $("#custom-skill").value = "score_master";
-      $("#custom-color").value = "#a855f7";
+      $("#custom-color").value = "#a3e635";
       $("#custom-photo").value = "";
+      $("#custom-photo-mode").value = "none";
       pendingPhotoDataUrl = null;
-      $("#custom-submit-btn").textContent = "💾 Simpan & Pakai Karakter Custom";
+      $("#custom-submit-btn").textContent = "💾 Simpan & Pakai Karakter";
       $("#custom-form-reset").classList.add("hidden");
-      updateLivePreview();
     }
 
     $("#custom-form-reset").addEventListener("click", resetCustomForm);
@@ -247,13 +522,11 @@
     $("#custom-char-form").addEventListener("submit", e => {
       e.preventDefault();
       try {
+        const draft = getDraftCharacterData();
         const saved = upsertCustomCharacter({
           id: $("#custom-id").value || null,
-          name: $("#custom-name").value,
-          title: $("#custom-title").value,
-          skillId: $("#custom-skill").value,
-          accentColor: $("#custom-color").value,
-          photoDataUrl: pendingPhotoDataUrl
+          ...draft,
+          skillId: $("#custom-skill").value
         });
         SFX.powerup();
         $("#custom-form-status").textContent = `Karakter "${saved.name}" tersimpan dan sedang aktif!`;
@@ -307,12 +580,23 @@
           $("#custom-id").value = char.id;
           $("#custom-name").value = char.name;
           $("#custom-title").value = char.title;
+          $("#custom-hair-style").value = char.hairStyle || "long";
+          $("#custom-bangs-style").value = char.bangsStyle || "sharp";
+          $("#custom-hair-color").value = char.hairColor || "#38bdf8";
+          $("#custom-eye-style").value = char.eyeStyle || "sparkle";
+          $("#custom-eye-left").value = char.eyeLeft || "#38bdf8";
+          $("#custom-eye-right").value = char.eyeRight || "#facc15";
+          $("#custom-outfit-style").value = char.outfitStyle || "uniform";
+          $("#custom-outfit-color").value = char.outfitColor || "#1e293b";
+          $("#custom-hat").value = char.hat || "neko";
+          $("#custom-face-acc").value = char.faceAcc || "none";
+          $("#custom-skin").value = char.skinTone || "#ffe8d9";
           $("#custom-skill").value = char.skillId || "score_master";
-          $("#custom-color").value = char.accentColor || "#a855f7";
+          $("#custom-color").value = char.accentColor || "#a3e635";
           pendingPhotoDataUrl = char.photoDataUrl || null;
+          $("#custom-photo-mode").value = char.photoDataUrl ? (char.photoMode || "face") : "none";
           $("#custom-submit-btn").textContent = "💾 Update Karakter Custom";
           $("#custom-form-reset").classList.remove("hidden");
-          updateLivePreview();
           $("#custom-char-form").scrollIntoView({ behavior: "smooth" });
         });
 
@@ -338,14 +622,13 @@
       const customs = getCustomCharacters();
       customGrid.innerHTML = "";
       if (!customs.length) {
-        customGrid.innerHTML = `<p class="arc-muted" style="grid-column:1/-1">Belum ada karakter custom. Buat karakter pertamamu lewat formulir di atas!</p>`;
+        customGrid.innerHTML = `<p class="arc-muted" style="grid-column:1/-1">Belum ada karakter custom. Rakit karaktermu lewat studio di atas!</p>`;
       } else {
         customs.forEach(c => customGrid.appendChild(createCharCard(c, active.id)));
       }
     }
 
     async function init() {
-      updateLivePreview();
       renderAllCharacters();
       const acc = await getArcadeAccountState();
       $("#stat-player").textContent = acc.displayName;
