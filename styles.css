@@ -758,7 +758,6 @@ select:focus {
   margin-top: 14px;
   max-height: 500px;
   overflow: auto;
-  scroll-behavior: smooth;
 }
 
 .chat-contact {
@@ -871,7 +870,6 @@ select:focus {
   min-height: 320px;
   max-height: 460px;
   overflow: auto;
-  scroll-behavior: smooth;
   background: var(--bg);
 }
 
@@ -1091,7 +1089,6 @@ a.home-member-profile-link {
   gap: 10px;
   padding-bottom: 16px;
   overflow-x: auto;
-  scroll-behavior: smooth;
 }
 
 .members-filter button {
@@ -1437,7 +1434,6 @@ a.home-member-profile-link {
   width: min(340px, calc(100vw - 32px));
   max-height: min(72vh, 650px);
   overflow: auto;
-  scroll-behavior: smooth;
   padding: 14px;
   border: 2px solid var(--line);
   background: var(--panel);
@@ -1637,7 +1633,6 @@ a.home-member-profile-link {
 .wallet-table-wrap {
   width: 100%;
   overflow-x: auto;
-  scroll-behavior: smooth;
   border: 2px solid var(--line);
 }
 
@@ -1960,7 +1955,7 @@ html.has-global-background-image body {
   box-shadow: 4px 4px 0 var(--line) !important;
 }
 
-/* Setup Page Helpers */
+/* Setup Page & Channel Helpers */
 .setup-card {
   margin: 18px 0;
 }
@@ -1991,6 +1986,17 @@ html.has-global-background-image body {
   height: 72px;
   font-size: 2rem;
   margin-bottom: 1rem;
+}
+
+/* Smooth inertial containment for inner scroll boxes */
+.chat-messages,
+.chat-contacts,
+.owner-menu-panel,
+.wallet-table-wrap,
+.members-filter {
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Responsive Mobile Drawer & Grids */
