@@ -11,15 +11,15 @@
   "theme_color": "#060608",
   "icons": [
     {
-      "src": "/icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ],
@@ -28,19 +28,19 @@
       "name": "Anime Arcade Studio",
       "short_name": "Arcade",
       "url": "/game.html",
-      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }]
     },
     {
       "name": "Shop & Dompet",
       "short_name": "Shop",
       "url": "/saldo.html",
-      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }]
     },
     {
       "name": "Leaderboard",
       "short_name": "Rank",
       "url": "/leaderboard.html",
-      "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }]
     }
   ]
 }
