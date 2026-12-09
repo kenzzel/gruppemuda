@@ -1,9 +1,9 @@
 {
-  "id": "/game.html",
-  "name": "Grup Pemuda — Anime Arcade Studio",
-  "short_name": "Anime Arcade",
-  "description": "Studio karakter anime chibi dan kumpulan mini-game arcade Grup Pemuda.",
-  "start_url": "/game.html",
+  "id": "/",
+  "name": "Grup Pemuda — Community & Anime Arcade",
+  "short_name": "Grup Pemuda",
+  "description": "Website resmi komunitas Grup Pemuda, Shop, Leaderboard, dan Anime Arcade Studio.",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
@@ -37,21 +37,21 @@
   ],
   "shortcuts": [
     {
-      "name": "Void Vanguard",
-      "short_name": "Shooter",
-      "url": "/game-shooter.html",
+      "name": "Anime Arcade Studio",
+      "short_name": "Arcade",
+      "url": "/game.html",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Neon Runner 2099",
-      "short_name": "Runner",
-      "url": "/game-runner.html",
+      "name": "Shop & Dompet",
+      "short_name": "Dompet",
+      "url": "/saldo.html",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Cyber Breaker DX",
-      "short_name": "Breaker",
-      "url": "/game-breaker.html",
+      "name": "Leaderboard",
+      "short_name": "Rank",
+      "url": "/leaderboard.html",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
