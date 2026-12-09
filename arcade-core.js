@@ -10,6 +10,39 @@ const STORAGE_OLD_V2_KEY = "gp_arcade_custom_chars_v2";
 const STORAGE_ACTIVE_KEY = "gp_arcade_active_char_v1";
 const STORAGE_SFX_KEY = "gp_arcade_sfx_v1";
 
+/* ================= INLINE SVG ICON SYSTEM ================= */
+export const ICONS = Object.freeze({
+  wallet: `<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>`,
+  trophy: `<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>`,
+  volumeOn: `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>`,
+  volumeOff: `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>`,
+  sparkles: `<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>`,
+  gamepad: `<line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="4"/>`,
+  rocket: `<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>`,
+  bolt: `<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>`,
+  blocks: `<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>`,
+  lock: `<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>`,
+  check: `<polyline points="20 6 9 17 4 12"/>`,
+  edit: `<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>`,
+  trash: `<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>`,
+  bomb: `<circle cx="11" cy="13" r="8"/><path d="m19.5 4.5-2.8 2.8"/><path d="M17 2v3"/><path d="M22 7h-3"/>`,
+  gift: `<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>`,
+  arrowUp: `<polyline points="18 15 12 9 6 15"/>`,
+  arrowDown: `<polyline points="6 9 12 15 18 9"/>`,
+  arrowLeft: `<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>`,
+  arrowUpRight: `<line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>`,
+  save: `<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>`,
+  dice: `<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/>`,
+  user: `<circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/>`,
+  run: `<circle cx="15" cy="4" r="2"/><path d="m10 22 3-7 3 3v4"/><path d="m6 13 3-3 4 1 3-3 3 2"/>`,
+  wind: `<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>`
+});
+
+export function svgIcon(name, cls = "arc-ico") {
+  const body = ICONS[name] || "";
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+
 function shadeHexColor(hex, factor = 0.72) {
   const clean = String(hex || "#94a3b8").replace("#", "");
   if (clean.length !== 6) return "#475569";
@@ -331,7 +364,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
   ctx.translate(x, y);
   ctx.scale(scale, ducking ? scale * 0.65 : scale);
 
-  // Sapu sihir / hoverboard neon saat mode Space Shooter
   if (broom) {
     ctx.strokeStyle = char.accentColor || "#c084fc";
     ctx.lineWidth = 4;
@@ -349,7 +381,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.fill();
   }
 
-  // Mode Full Sprite PNG Transparan
   if (char.photoMode === "sprite" && char.photoDataUrl) {
     const img = getCachedImage(char.photoDataUrl);
     const bob = running ? Math.sin(time * 16) * 2.5 : Math.sin(time * 5) * 1.5;
@@ -407,7 +438,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.lineTo(11, 10);
     ctx.fill();
   } else {
-    // Long hair
     ctx.beginPath();
     ctx.roundRect(-16 + sway * 0.4, -12, 32, 30, 10);
     ctx.fill();
@@ -418,13 +448,11 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
   ctx.fillRect(-7 + legSwing * 0.5, 13, 5, 9);
   ctx.fillRect(2 - legSwing * 0.5, 13, 5, 9);
 
-  // Tangan chibi
   ctx.beginPath();
   ctx.arc(-11, 8 - legSwing * 0.25, 3.2, 0, Math.PI * 2);
   ctx.arc(11, 8 + legSwing * 0.25, 3.2, 0, Math.PI * 2);
   ctx.fill();
 
-  // Sepatu
   ctx.fillStyle = accent;
   ctx.fillRect(-8 + legSwing * 0.5, 19, 7, 4);
   ctx.fillRect(2 - legSwing * 0.5, 19, 7, 4);
@@ -477,7 +505,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.lineTo(-13, 16);
     ctx.closePath();
     ctx.fill();
-    // Sabuk Obi
     ctx.fillStyle = accent;
     ctx.fillRect(-11, 8, 22, 4);
   } else if (char.outfitStyle === "armor") {
@@ -489,7 +516,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.fillRect(8, 1, 5, 5);
     ctx.fillRect(-4, 5, 8, 5);
   } else {
-    // Dress / Gaun
     ctx.beginPath();
     ctx.moveTo(-9, 1);
     ctx.lineTo(9, 1);
@@ -535,7 +561,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
       ctx.arc(5, -8, 3, Math.PI, 0);
       ctx.stroke();
     } else if (eStyle === "cool") {
-      // Mata tajam / tsundere
       ctx.fillStyle = leftCol;
       ctx.beginPath();
       ctx.ellipse(-5, -9, 3, 2.5, 0.15, 0, Math.PI * 2);
@@ -548,7 +573,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
       ctx.fillRect(-6, -10, 1.5, 1.5);
       ctx.fillRect(4, -10, 1.5, 1.5);
     } else if (eStyle === "gentle") {
-      // Mata lembut / setengah tertutup
       ctx.fillStyle = leftCol;
       ctx.beginPath();
       ctx.arc(-5, -9, 3, 0, Math.PI);
@@ -558,7 +582,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
       ctx.arc(5, -9, 3, 0, Math.PI);
       ctx.fill();
     } else {
-      // Mata besar berbinar (Sparkle)
       ctx.fillStyle = leftCol;
       ctx.beginPath();
       ctx.ellipse(-5, -9, 2.8, 3.7, 0, 0, Math.PI * 2);
@@ -572,7 +595,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
       ctx.fillRect(4, -11, 1.8, 1.8);
     }
 
-    // Pipi merona & senyum
     ctx.fillStyle = "rgba(255, 105, 135, 0.45)";
     ctx.fillRect(-9, -6, 3.5, 1.8);
     ctx.fillRect(5.5, -6, 3.5, 1.8);
@@ -637,7 +659,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.closePath();
     ctx.fill();
   } else {
-    // Sharp anime bangs
     ctx.beginPath();
     ctx.arc(0, -12, 13.5, Math.PI, 0);
     ctx.lineTo(12, -8);
