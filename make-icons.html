@@ -1,53 +1,24 @@
 <!doctype html>
 <html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Generator Ikon Aplikasi</title>
-</head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="background:#070812;color:#f8fafc;font-family:sans-serif;padding:24px;display:grid;gap:14px;max-width:440px">
-  <h2 style="margin:0">Unduh Ikon Aplikasi</h2>
-  <p style="margin:0;color:#94a3b8;font-size:14px">Klik kedua tombol di bawah ini satu per satu, lalu simpan <code>icon-192.png</code> dan <code>icon-512.png</code> ke folder utama website.</p>
-  <button id="dl-192" type="button" style="padding:14px;font-weight:bold;border-radius:10px;border:0;background:#a855f7;color:#fff;cursor:pointer">1. Download icon-192.png</button>
-  <button id="dl-512" type="button" style="padding:14px;font-weight:bold;border-radius:10px;border:0;background:#a3e635;color:#070812;cursor:pointer">2. Download icon-512.png</button>
-
+  <h2 style="margin:0">Download Ikon Aplikasi</h2>
+  <button id="b1" type="button" style="padding:14px;font-weight:bold;border-radius:10px;border:0;background:#a855f7;color:#fff">1. Download icon-192.png</button>
+  <button id="b2" type="button" style="padding:14px;font-weight:bold;border-radius:10px;border:0;background:#a3e635;color:#070812">2. Download icon-512.png</button>
   <script>
-    function downloadIcon(size) {
-      const cv = document.createElement("canvas");
-      cv.width = size;
-      cv.height = size;
-      const ctx = cv.getContext("2d");
-
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, "#1e1b4b");
-      grad.addColorStop(1, "#070812");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, size, size);
-
-      const badge = size * 0.62;
-      const offset = (size - badge) / 2;
-      const bGrad = ctx.createLinearGradient(offset, offset, offset + badge, offset + badge);
-      bGrad.addColorStop(0, "#a855f7");
-      bGrad.addColorStop(1, "#a3e635");
-      ctx.fillStyle = bGrad;
-      ctx.beginPath();
-      ctx.roundRect(offset, offset, badge, badge, size * 0.16);
-      ctx.fill();
-
-      ctx.fillStyle = "#070812";
-      ctx.font = `900 ${Math.round(size * 0.36)}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("友", size / 2, size / 2 + size * 0.02);
-
-      const a = document.createElement("a");
-      a.href = cv.toDataURL("image/png");
-      a.download = `icon-${size}.png`;
-      a.click();
+    function dl(s) {
+      const c = document.createElement("canvas"); c.width = c.height = s;
+      const x = c.getContext("2d");
+      const g = x.createLinearGradient(0, 0, s, s); g.addColorStop(0, "#1e1b4b"); g.addColorStop(1, "#070812");
+      x.fillStyle = g; x.fillRect(0, 0, s, s);
+      const b = s * 0.62, o = (s - b) / 2;
+      const bg = x.createLinearGradient(o, o, o + b, o + b); bg.addColorStop(0, "#a855f7"); bg.addColorStop(1, "#a3e635");
+      x.fillStyle = bg; x.beginPath(); x.roundRect(o, o, b, b, s * 0.16); x.fill();
+      x.fillStyle = "#070812"; x.font = `900 ${Math.round(s * 0.36)}px sans-serif`;
+      x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("友", s / 2, s / 2 + s * 0.02);
+      const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `icon-${s}.png`; a.click();
     }
-
-    document.getElementById("dl-192").addEventListener("click", () => downloadIcon(192));
-    document.getElementById("dl-512").addEventListener("click", () => downloadIcon(512));
+    b1.onclick = () => dl(192); b2.onclick = () => dl(512);
   </script>
 </body>
 </html>
