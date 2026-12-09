@@ -1,50 +1,38 @@
-const CACHE_NAME = "gp-full-app-v4";
+const CACHE_NAME = "gp-full-app-v5";
 const APP_ASSETS = [
   "/",
   "/index.html",
   "/saldo.html",
   "/leaderboard.html",
   "/game.html",
-  "/game-shooter.html",
-  "/game-runner.html",
-  "/game-breaker.html",
   "/styles.css",
   "/arcade.css",
-  "/arcade-core.js?v=4",
-  "/pwa.js",
   "/manifest.webmanifest",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png"
+  "/icons/icon.svg"
 ];
 
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_ASSETS)).catch(() => {})
-  );
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(APP_ASSETS)).catch(() => {}));
   self.skipWaiting();
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    )
+self.addEventListener("activate", e => {
+  e.waitUntil(
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
   );
   self.clients.claim();
 });
 
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  event.respondWith(
-    fetch(event.request)
-      .then(response => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-        return response;
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).origin !== self.location.origin) return;
+  e.respondWith(
+    fetch(e.request)
+      .then(res => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(c => c.put(e.request, copy));
+        return res;
       })
-      .catch(() => caches.match(event.request, { ignoreSearch: true }))
+      .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });
