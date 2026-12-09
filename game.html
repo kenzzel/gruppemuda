@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#060608">
-  <title>Arcade Zone | — Grup Pemuda`友</title>
-  <meta name="description" content="Mainkan game arcade seru Grup Pemuda dan kumpulkan poin serta saldo toko.">
+  <title>Anime Arcade Zone | — Grup Pemuda`友</title>
+  <meta name="description" content="Mainkan game arcade karakter anime Grup Pemuda dan kumpulkan poin serta saldo toko.">
   <link rel="stylesheet" href="/styles.css">
   <style>
     .arcade-wrap {
@@ -43,6 +43,87 @@
       text-transform: uppercase;
       margin-top: 4px;
     }
+
+    /* Character Selector */
+    .char-selector-box {
+      border: 2px solid var(--line);
+      background: var(--panel);
+      box-shadow: 5px 5px 0 var(--purple);
+      padding: 18px;
+      margin: 20px 0;
+    }
+    .char-selector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .char-card {
+      border: 2px solid var(--line-dim);
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .char-card:hover {
+      border-color: var(--line);
+      transform: translate(-2px, -2px);
+    }
+    .char-card.active {
+      border-color: var(--accent);
+      background: var(--panel2);
+      box-shadow: 4px 4px 0 var(--accent);
+    }
+    .char-card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .char-preview-canvas {
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--line);
+      background: #0d0d14;
+      flex-shrink: 0;
+    }
+    .char-card strong {
+      display: block;
+      font: 800 15px 'Space Grotesk', sans-serif;
+      color: var(--text);
+    }
+    .char-card small {
+      display: block;
+      font: 700 11px 'JetBrains Mono', monospace;
+      color: var(--accent);
+    }
+    .char-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .custom-sprite-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .game-switcher {
       display: flex;
       gap: 12px;
@@ -124,8 +205,11 @@
       gap: 14px;
       flex-wrap: wrap;
     }
-    @media (max-width: 760px) {
-      .arcade-bar { grid-template-columns: 1fr; }
+    @media (max-width: 860px) {
+      .char-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .arcade-bar, .char-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -133,7 +217,7 @@
   <header class="topbar">
     <a class="brand" href="/">
       <span class="brand-mark">友</span>
-      <span>— Grup Pemuda<small>ARCADE ZONE</small></span>
+      <span>— Grup Pemuda<small>ANIME ARCADE</small></span>
     </a>
     <nav>
       <a href="/">Website</a>
@@ -146,9 +230,9 @@
   <main class="wrap arcade-wrap">
     <div class="arcade-topbar">
       <div>
-        <div class="eyebrow"><span class="dot"></span> 60FPS ACTION ARCADE</div>
+        <div class="eyebrow"><span class="dot"></span> ANIME CHARACTER ARCADE</div>
         <h1>Arcade <span>Grup Pemuda</span></h1>
-        <p class="muted">Tembus target skor di salah satu game untuk mengklaim <strong>+20 Poin &amp; +35 Saldo</strong> (maksimal 3x klaim per hari).</p>
+        <p class="muted">Pilih karakter anime favoritmu, gunakan skill pasifnya, dan tembus target skor untuk klaim <strong>+20 Poin &amp; +35 Saldo</strong> (maksimal 3x/hari).</p>
       </div>
       <button id="sfx-toggle" type="button" class="btn secondary">🔊 SFX: ON</button>
     </div>
@@ -168,6 +252,30 @@
       </div>
     </div>
 
+    <!-- PILIH KARAKTER ANIME -->
+    <section class="char-selector-box" aria-label="Pilih Karakter Anime">
+      <div class="char-selector-head">
+        <div>
+          <div class="eyebrow">SELECT HEROINE</div>
+          <h2 style="margin:0">Pilih Karakter Anime</h2>
+        </div>
+        <span class="stage-hud" id="selected-char-badge">AKTIF: ELAINA (ASHEN WITCH)</span>
+      </div>
+
+      <div id="char-grid" class="char-grid"></div>
+
+      <div class="custom-sprite-row">
+        <span class="muted" style="font-size:13px">Punya gambar karakter anime PNG transparan sendiri? Pasang langsung ke karakter aktif:</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <label class="btn secondary" style="cursor:pointer;margin:0">
+            🖼️ Upload Karakter PNG
+            <input id="custom-char-upload" type="file" accept="image/png,image/webp,image/*" hidden>
+          </label>
+          <button id="custom-char-reset" type="button" class="btn secondary hidden">Reset Bawaan</button>
+        </div>
+      </div>
+    </section>
+
     <div class="game-switcher" role="tablist">
       <button type="button" class="btn game-tab active" data-game="shooter">🚀 Void Vanguard</button>
       <button type="button" class="btn game-tab" data-game="runner">⚡ Neon Runner 2099</button>
@@ -180,7 +288,7 @@
         <div class="stage-head">
           <div>
             <h2>🚀 Void Vanguard</h2>
-            <p class="muted">Geser layar / Mouse / WASD untuk terbang. Pesawat menembak otomatis! Target klaim: <strong>1.200 Poin</strong>.</p>
+            <p class="muted">Terbangkan karakter animemu melewati hujan peluru &amp; kalahkan Boss! Target klaim: <strong>1.200 Poin</strong>.</p>
           </div>
           <div class="stage-hud" id="shooter-hud">SKOR: 0 · WAVE: 1 · HP: 100%</div>
         </div>
@@ -198,7 +306,7 @@
         <div class="stage-head">
           <div>
             <h2>⚡ Neon Runner 2099</h2>
-            <p class="muted">Lompat (Spasi / Tap) hingga 2x di udara, atau Slam ke bawah (Panah Bawah / S). Target klaim: <strong>600m</strong>.</p>
+            <p class="muted">Lari melintasi kota cyber! Tap / Spasi untuk lompat 2x, Panah Bawah / S untuk menunduk. Target klaim: <strong>600m</strong>.</p>
           </div>
           <div class="stage-hud" id="runner-hud">JARAK: 0m · ORB: 0 · SPEED: 1.0x</div>
         </div>
@@ -217,7 +325,7 @@
         <div class="stage-head">
           <div>
             <h2>🧱 Cyber Breaker DX</h2>
-            <p class="muted">Geser paddle untuk memantulkan bola, tangkap kapsul power-up, &amp; ledakkan blok TNT! Target klaim: <strong>1.000 Poin</strong>.</p>
+            <p class="muted">Karakter animemu mengendalikan energy paddle untuk menghancurkan blok &amp; TNT! Target klaim: <strong>1.000 Poin</strong>.</p>
           </div>
           <div class="stage-hud" id="breaker-hud">SKOR: 0 · STAGE: 1 · NYAWA: 3</div>
         </div>
