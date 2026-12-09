@@ -4,9 +4,18 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.includes("PASTE_");
 export const db = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-const STORAGE_CUSTOM_KEY = "gp_arcade_custom_chars_v1";
+const STORAGE_CUSTOM_KEY = "gp_arcade_custom_chars_v2";
 const STORAGE_ACTIVE_KEY = "gp_arcade_active_char_v1";
 const STORAGE_SFX_KEY = "gp_arcade_sfx_v1";
+
+function shadeHexColor(hex, factor = 0.72) {
+  const clean = String(hex || "#94a3b8").replace("#", "");
+  if (clean.length !== 6) return "#475569";
+  const r = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(0, 2), 16) * factor)));
+  const g = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(2, 4), 16) * factor)));
+  const b = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(4, 6), 16) * factor)));
+  return `#${[r, g, b].map(v => v.toString(16).padStart(2, "0")).join("")}`;
+}
 
 /* ================= 4 KARAKTER UTAMA (PATEN / TIDAK BISA DIUBAH) ================= */
 export const MAIN_CHARACTERS = Object.freeze([
@@ -17,14 +26,17 @@ export const MAIN_CHARACTERS = Object.freeze([
     title: "Ashen Witch",
     skillId: "score_master",
     skillText: "+15% Bonus Skor & Sihir Bintang",
+    skinTone: "#ffe8d9",
     hairColor: "#e2e8f0",
     hairShade: "#94a3b8",
     hairStyle: "long",
     eyeLeft: "#a855f7",
     eyeRight: "#a855f7",
+    outfitStyle: "dress",
     outfitColor: "#4c1d95",
     accentColor: "#c084fc",
     hat: "witch",
+    photoMode: "none",
     photoDataUrl: null,
     scoreMult: 1.15,
     fireRateMult: 1.0,
@@ -40,14 +52,17 @@ export const MAIN_CHARACTERS = Object.freeze([
     title: "Crimson Spirit",
     skillId: "rapid_fire",
     skillText: "Tembakan Cepat +25% & Lompatan Tinggi",
+    skinTone: "#ffe8d9",
     hairColor: "#18181b",
     hairShade: "#09090b",
     hairStyle: "twintail",
     eyeLeft: "#ef4444",
     eyeRight: "#facc15",
+    outfitStyle: "dress",
     outfitColor: "#991b1b",
     accentColor: "#fb7185",
     hat: "ribbon",
+    photoMode: "none",
     photoDataUrl: null,
     scoreMult: 1.0,
     fireRateMult: 0.78,
@@ -63,14 +78,17 @@ export const MAIN_CHARACTERS = Object.freeze([
     title: "Silver Frost",
     skillId: "heavy_shield",
     skillText: "Shield Awal +70 & Energy Paddle Lebar",
+    skinTone: "#fff1e6",
     hairColor: "#f8fafc",
     hairShade: "#cbd5e1",
     hairStyle: "long",
     eyeLeft: "#38bdf8",
     eyeRight: "#38bdf8",
+    outfitStyle: "uniform",
     outfitColor: "#1e3a8a",
     accentColor: "#38bdf8",
     hat: "ribbon",
+    photoMode: "none",
     photoDataUrl: null,
     scoreMult: 1.0,
     fireRateMult: 1.0,
@@ -86,14 +104,17 @@ export const MAIN_CHARACTERS = Object.freeze([
     title: "Golden Angel",
     skillId: "magnet_aura",
     skillText: "Magnet Orb Luas & +10% Bonus Skor",
+    skinTone: "#ffe8d9",
     hairColor: "#fde047",
     hairShade: "#eab308",
     hairStyle: "long",
     eyeLeft: "#d97706",
     eyeRight: "#d97706",
+    outfitStyle: "dress",
     outfitColor: "#fef3c7",
     accentColor: "#a3e635",
     hat: "halo",
+    photoMode: "none",
     photoDataUrl: null,
     scoreMult: 1.1,
     fireRateMult: 0.92,
@@ -175,11 +196,28 @@ export function setActiveCharacterId(id) {
   }
 }
 
-export function upsertCustomCharacter({ id, name, title, skillId, accentColor, photoDataUrl }) {
+export function upsertCustomCharacter(payload) {
+  const {
+    id,
+    name,
+    title,
+    skillId,
+    skinTone,
+    hairStyle,
+    hairColor,
+    eyeLeft,
+    eyeRight,
+    outfitStyle,
+    outfitColor,
+    hat,
+    accentColor,
+    photoMode,
+    photoDataUrl
+  } = payload;
+
   const cleanName = String(name || "").trim().slice(0, 28);
   if (!cleanName) throw new Error("Nama karakter wajib diisi.");
 
-  // Cegah menimpa ID karakter utama
   if (MAIN_CHARACTERS.some(m => m.id === id)) {
     throw new Error("Karakter utama tidak dapat diubah.");
   }
@@ -189,6 +227,10 @@ export function upsertCustomCharacter({ id, name, title, skillId, accentColor, p
   const charId = id || `custom_${Date.now()}`;
   const existing = list.find(c => c.id === charId);
 
+  const finalHairColor = hairColor || "#c084fc";
+  const finalPhoto = photoDataUrl !== undefined ? photoDataUrl : (existing?.photoDataUrl || null);
+  const finalPhotoMode = finalPhoto ? (photoMode || "face") : "none";
+
   const record = {
     id: charId,
     isMain: false,
@@ -196,15 +238,18 @@ export function upsertCustomCharacter({ id, name, title, skillId, accentColor, p
     title: String(title || "Custom Hero").trim().slice(0, 32) || "Custom Hero",
     skillId: skillId || "score_master",
     skillText: preset.label,
-    hairColor: accentColor || "#c084fc",
-    hairShade: "#1e1b4b",
-    hairStyle: "long",
-    eyeLeft: accentColor || "#38bdf8",
-    eyeRight: accentColor || "#38bdf8",
-    outfitColor: "#1e293b",
+    skinTone: skinTone || "#ffe8d9",
+    hairStyle: hairStyle || "long",
+    hairColor: finalHairColor,
+    hairShade: shadeHexColor(finalHairColor, 0.72),
+    eyeLeft: eyeLeft || "#38bdf8",
+    eyeRight: eyeRight || eyeLeft || "#38bdf8",
+    outfitStyle: outfitStyle || "uniform",
+    outfitColor: outfitColor || "#1e293b",
+    hat: hat || "none",
     accentColor: accentColor || "#c084fc",
-    hat: "ribbon",
-    photoDataUrl: photoDataUrl !== undefined ? photoDataUrl : (existing?.photoDataUrl || null),
+    photoMode: finalPhotoMode,
+    photoDataUrl: finalPhoto,
     ...preset
   };
 
@@ -228,9 +273,6 @@ export function deleteCustomCharacter(id) {
   }
 }
 
-/**
- * Mengompresi foto/PNG upload menjadi 160x160 agar aman disimpan di localStorage
- */
 export function compressCharacterPhoto(file) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith("image/")) {
@@ -243,13 +285,12 @@ export function compressCharacterPhoto(file) {
       const img = new Image();
       img.onerror = () => reject(new Error("Format gambar tidak didukung."));
       img.onload = () => {
-        const size = 160;
+        const size = 180;
         const off = document.createElement("canvas");
         off.width = size;
         off.height = size;
         const ctx = off.getContext("2d");
 
-        // Center crop persegi 1:1
         const minSide = Math.min(img.width, img.height);
         const sx = (img.width - minSide) / 2;
         const sy = (img.height - minSide) / 2;
@@ -263,7 +304,7 @@ export function compressCharacterPhoto(file) {
   });
 }
 
-/* ================= RENDERER KARAKTER ANIME DI CANVAS ================= */
+/* ================= RENDERER KARAKTER ANIME CHIBI DI CANVAS ================= */
 const imageCache = new Map();
 
 function getCachedImage(dataUrl) {
@@ -306,108 +347,181 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.fill();
   }
 
-  // Jika karakter custom memakai foto upload
-  if (char.photoDataUrl) {
+  // Jika memilih mode Full Sprite PNG transparan
+  if (char.photoMode === "sprite" && char.photoDataUrl) {
     const img = getCachedImage(char.photoDataUrl);
     const bob = running ? Math.sin(time * 16) * 2.5 : Math.sin(time * 5) * 1.5;
-
-    // Aura lingkaran bercahaya di belakang foto karakter
-    ctx.save();
-    ctx.shadowColor = char.accentColor || "#a855f7";
-    ctx.shadowBlur = 14;
-    ctx.beginPath();
-    ctx.arc(0, -3 + bob, 20, 0, Math.PI * 2);
-    ctx.fillStyle = "#0f172a";
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = char.accentColor || "#a855f7";
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(0, -3 + bob, 18.5, 0, Math.PI * 2);
-    ctx.clip();
     if (img && img.complete && img.naturalWidth > 0) {
-      ctx.drawImage(img, -19, -22 + bob, 38, 38);
+      ctx.drawImage(img, -23, -27 + bob, 46, 50);
     }
-    ctx.restore();
     ctx.restore();
     return;
   }
 
-  // Render Chibi Anime Vector untuk Karakter Utama & Custom tanpa foto
   const sway = Math.sin(time * 7) * 3;
   const legSwing = running ? Math.sin(time * 16) * 6 : 0;
+  const skin = char.skinTone || "#ffe8d9";
+  const hairMain = char.hairColor || "#e2e8f0";
+  const hairBack = char.hairShade || shadeHexColor(hairMain, 0.72);
+  const outfit = char.outfitColor || "#312e81";
+  const accent = char.accentColor || "#c084fc";
 
-  // Rambut belakang
-  ctx.fillStyle = char.hairShade || "#475569";
+  /* 1. RAMBUT BELAKANG */
+  ctx.fillStyle = hairBack;
   if (char.hairStyle === "twintail") {
     ctx.beginPath();
     ctx.ellipse(-15 + sway * 0.6, 2, 6, 16, 0.25, 0, Math.PI * 2);
     ctx.ellipse(15 + sway * 0.6, 2, 6, 16, -0.25, 0, Math.PI * 2);
     ctx.fill();
+  } else if (char.hairStyle === "ponytail") {
+    ctx.beginPath();
+    ctx.ellipse(14 + sway * 0.7, -4, 6.5, 16, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (char.hairStyle === "bob") {
+    ctx.beginPath();
+    ctx.roundRect(-15, -13, 30, 18, 9);
+    ctx.fill();
+  } else if (char.hairStyle === "spiky") {
+    ctx.beginPath();
+    ctx.moveTo(-15, -10);
+    ctx.lineTo(-20, -18);
+    ctx.lineTo(-10, -22);
+    ctx.lineTo(0, -26);
+    ctx.lineTo(10, -22);
+    ctx.lineTo(20, -18);
+    ctx.lineTo(15, -10);
+    ctx.closePath();
+    ctx.fill();
   } else {
+    // Long hair default
     ctx.beginPath();
     ctx.roundRect(-16 + sway * 0.4, -12, 32, 30, 10);
     ctx.fill();
   }
 
-  // Kaki & Sepatu
-  ctx.fillStyle = "#ffe4d6";
+  /* 2. KAKI, SEPATU & LENGAN */
+  ctx.fillStyle = skin;
   ctx.fillRect(-7 + legSwing * 0.5, 13, 5, 9);
   ctx.fillRect(2 - legSwing * 0.5, 13, 5, 9);
-  ctx.fillStyle = char.outfitColor || "#312e81";
+
+  // Tangan chibi di samping badan
+  ctx.beginPath();
+  ctx.arc(-11, 8 - legSwing * 0.25, 3.2, 0, Math.PI * 2);
+  ctx.arc(11, 8 + legSwing * 0.25, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Sepatu
+  ctx.fillStyle = outfit;
   ctx.fillRect(-8 + legSwing * 0.5, 19, 7, 4);
   ctx.fillRect(2 - legSwing * 0.5, 19, 7, 4);
 
-  // Kostum Chibi
-  ctx.fillStyle = char.outfitColor || "#312e81";
-  ctx.beginPath();
-  ctx.moveTo(-9, 1);
-  ctx.lineTo(9, 1);
-  ctx.lineTo(13, 15);
-  ctx.lineTo(-13, 15);
-  ctx.closePath();
-  ctx.fill();
+  /* 3. KOSTUM / BAJU CHIBI */
+  ctx.fillStyle = outfit;
+  if (char.outfitStyle === "hoodie") {
+    // Jaket / Hoodie Cyber
+    ctx.beginPath();
+    ctx.roundRect(-11, 1, 22, 14, 4);
+    ctx.fill();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 2);
+    ctx.lineTo(0, 14);
+    ctx.stroke();
+  } else if (char.outfitStyle === "uniform") {
+    // Seragam Akademi / Sailor
+    ctx.beginPath();
+    ctx.moveTo(-9, 1);
+    ctx.lineTo(9, 1);
+    ctx.lineTo(12, 15);
+    ctx.lineTo(-12, 15);
+    ctx.closePath();
+    ctx.fill();
+    // Kerah putih + dasi pita
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.moveTo(-6, 1);
+    ctx.lineTo(0, 6);
+    ctx.lineTo(6, 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = accent;
+    ctx.fillRect(-1.5, 4, 3, 7);
+  } else if (char.outfitStyle === "cloak") {
+    // Jubah Petualang / RPG
+    ctx.beginPath();
+    ctx.moveTo(-12, 1);
+    ctx.lineTo(12, 1);
+    ctx.lineTo(15, 16);
+    ctx.lineTo(-15, 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  } else {
+    // Gaun / Dress Chibi
+    ctx.beginPath();
+    ctx.moveTo(-9, 1);
+    ctx.lineTo(9, 1);
+    ctx.lineTo(13, 15);
+    ctx.lineTo(-13, 15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.arc(0, 3, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-  ctx.fillStyle = char.accentColor || "#c084fc";
-  ctx.beginPath();
-  ctx.arc(0, 3, 3, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Kepala Chibi
-  ctx.fillStyle = "#ffe8d9";
+  /* 4. KEPALA & WAJAH ANIME */
+  ctx.fillStyle = skin;
   ctx.beginPath();
   ctx.arc(0, -10, 13, 0, Math.PI * 2);
   ctx.fill();
 
-  // Mata Anime Besar
-  ctx.fillStyle = char.eyeLeft || "#a855f7";
-  ctx.beginPath();
-  ctx.ellipse(-5, -9, 2.7, 3.6, 0, 0, Math.PI * 2);
-  ctx.fill();
+  if (char.photoMode === "face" && char.photoDataUrl) {
+    // Tempel foto wajah ke dalam kepala chibi (tetap memakai rambut & aksesori chibi!)
+    const img = getCachedImage(char.photoDataUrl);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, -10, 12.2, 0, Math.PI * 2);
+    ctx.clip();
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, -12.5, -22.5, 25, 25);
+    }
+    ctx.restore();
+  } else {
+    // Mata Anime Besar
+    ctx.fillStyle = char.eyeLeft || "#a855f7";
+    ctx.beginPath();
+    ctx.ellipse(-5, -9, 2.7, 3.6, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-  ctx.fillStyle = char.eyeRight || "#a855f7";
-  ctx.beginPath();
-  ctx.ellipse(5, -9, 2.7, 3.6, 0, 0, Math.PI * 2);
-  ctx.fill();
+    ctx.fillStyle = char.eyeRight || "#a855f7";
+    ctx.beginPath();
+    ctx.ellipse(5, -9, 2.7, 3.6, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(-6, -11, 1.8, 1.8);
-  ctx.fillRect(4, -11, 1.8, 1.8);
+    // Kilau mata anime
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-6, -11, 1.8, 1.8);
+    ctx.fillRect(4, -11, 1.8, 1.8);
 
-  // Pipi merona & senyum
-  ctx.fillStyle = "rgba(255, 105, 135, 0.45)";
-  ctx.fillRect(-9, -6, 3.5, 1.8);
-  ctx.fillRect(5.5, -6, 3.5, 1.8);
+    // Pipi merona & senyum
+    ctx.fillStyle = "rgba(255, 105, 135, 0.45)";
+    ctx.fillRect(-9, -6, 3.5, 1.8);
+    ctx.fillRect(5.5, -6, 3.5, 1.8);
 
-  ctx.strokeStyle = "#9f1239";
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.arc(0, -5, 2, 0.1 * Math.PI, 0.9 * Math.PI);
-  ctx.stroke();
+    ctx.strokeStyle = "#9f1239";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(0, -5, 2, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+  }
 
-  // Poni Rambut
-  ctx.fillStyle = char.hairColor || "#e2e8f0";
+  /* 5. PONI RAMBUT DEPAN */
+  ctx.fillStyle = hairMain;
   ctx.beginPath();
   ctx.arc(0, -12, 13.5, Math.PI, 0);
   ctx.lineTo(12, -8);
@@ -418,7 +532,7 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
   ctx.closePath();
   ctx.fill();
 
-  // Aksesori Kepala
+  /* 6. AKSESORI KEPALA */
   if (char.hat === "witch") {
     ctx.fillStyle = "#3b0764";
     ctx.beginPath();
@@ -430,11 +544,11 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.lineTo(10, -21);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = char.accentColor;
+    ctx.strokeStyle = accent;
     ctx.lineWidth = 1.5;
     ctx.stroke();
   } else if (char.hat === "ribbon") {
-    ctx.fillStyle = char.accentColor;
+    ctx.fillStyle = accent;
     ctx.beginPath();
     ctx.moveTo(0, -22);
     ctx.lineTo(-9, -27);
@@ -451,6 +565,52 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.beginPath();
     ctx.ellipse(0, -27, 9, 2.6, 0, 0, Math.PI * 2);
     ctx.stroke();
+  } else if (char.hat === "neko") {
+    // Telinga Kucing Anime
+    ctx.fillStyle = hairMain;
+    ctx.beginPath();
+    ctx.moveTo(-12, -18);
+    ctx.lineTo(-9, -30);
+    ctx.lineTo(-2, -21);
+    ctx.closePath();
+    ctx.moveTo(12, -18);
+    ctx.lineTo(9, -30);
+    ctx.lineTo(2, -21);
+    ctx.closePath();
+    ctx.fill();
+    // Bagian dalam telinga pink
+    ctx.fillStyle = "#fb7185";
+    ctx.beginPath();
+    ctx.moveTo(-10, -19);
+    ctx.lineTo(-8.5, -26.5);
+    ctx.lineTo(-4, -21);
+    ctx.closePath();
+    ctx.moveTo(10, -19);
+    ctx.lineTo(8.5, -26.5);
+    ctx.lineTo(4, -21);
+    ctx.closePath();
+    ctx.fill();
+  } else if (char.hat === "crown") {
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.moveTo(-8, -22);
+    ctx.lineTo(-9, -30);
+    ctx.lineTo(-4, -26);
+    ctx.lineTo(0, -32);
+    ctx.lineTo(4, -26);
+    ctx.lineTo(9, -30);
+    ctx.lineTo(8, -22);
+    ctx.closePath();
+    ctx.fill();
+  } else if (char.hat === "headphone") {
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, -11, 15.5, Math.PI, 0);
+    ctx.stroke();
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(-17, -14, 4, 9);
+    ctx.fillRect(13, -14, 4, 9);
   }
 
   ctx.restore();
