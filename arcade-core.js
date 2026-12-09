@@ -4,7 +4,9 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.includes("PASTE_");
 export const db = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-const STORAGE_CUSTOM_KEY = "gp_arcade_custom_chars_v2";
+const STORAGE_CUSTOM_KEY = "gp_arcade_custom_chars_v3";
+const STORAGE_OLD_V1_KEY = "gp_arcade_custom_chars_v1";
+const STORAGE_OLD_V2_KEY = "gp_arcade_custom_chars_v2";
 const STORAGE_ACTIVE_KEY = "gp_arcade_active_char_v1";
 const STORAGE_SFX_KEY = "gp_arcade_sfx_v1";
 
@@ -30,12 +32,15 @@ export const MAIN_CHARACTERS = Object.freeze([
     hairColor: "#e2e8f0",
     hairShade: "#94a3b8",
     hairStyle: "long",
+    bangsStyle: "sharp",
+    eyeStyle: "sparkle",
     eyeLeft: "#a855f7",
     eyeRight: "#a855f7",
     outfitStyle: "dress",
     outfitColor: "#4c1d95",
     accentColor: "#c084fc",
     hat: "witch",
+    faceAcc: "none",
     photoMode: "none",
     photoDataUrl: null,
     scoreMult: 1.15,
@@ -56,12 +61,15 @@ export const MAIN_CHARACTERS = Object.freeze([
     hairColor: "#18181b",
     hairShade: "#09090b",
     hairStyle: "twintail",
+    bangsStyle: "side",
+    eyeStyle: "cool",
     eyeLeft: "#ef4444",
     eyeRight: "#facc15",
     outfitStyle: "dress",
     outfitColor: "#991b1b",
     accentColor: "#fb7185",
     hat: "ribbon",
+    faceAcc: "none",
     photoMode: "none",
     photoDataUrl: null,
     scoreMult: 1.0,
@@ -82,12 +90,15 @@ export const MAIN_CHARACTERS = Object.freeze([
     hairColor: "#f8fafc",
     hairShade: "#cbd5e1",
     hairStyle: "long",
+    bangsStyle: "sharp",
+    eyeStyle: "cool",
     eyeLeft: "#38bdf8",
     eyeRight: "#38bdf8",
     outfitStyle: "uniform",
     outfitColor: "#1e3a8a",
     accentColor: "#38bdf8",
     hat: "ribbon",
+    faceAcc: "none",
     photoMode: "none",
     photoDataUrl: null,
     scoreMult: 1.0,
@@ -108,12 +119,15 @@ export const MAIN_CHARACTERS = Object.freeze([
     hairColor: "#fde047",
     hairShade: "#eab308",
     hairStyle: "long",
+    bangsStyle: "blunt",
+    eyeStyle: "gentle",
     eyeLeft: "#d97706",
     eyeRight: "#d97706",
     outfitStyle: "dress",
     outfitColor: "#fef3c7",
     accentColor: "#a3e635",
     hat: "halo",
+    faceAcc: "none",
     photoMode: "none",
     photoDataUrl: null,
     scoreMult: 1.1,
@@ -167,7 +181,10 @@ export const SKILL_PRESETS = {
 /* ================= MANAJEMEN KARAKTER CUSTOM ================= */
 export function getCustomCharacters() {
   try {
-    const raw = localStorage.getItem(STORAGE_CUSTOM_KEY);
+    const raw =
+      localStorage.getItem(STORAGE_CUSTOM_KEY) ||
+      localStorage.getItem(STORAGE_OLD_V2_KEY) ||
+      localStorage.getItem(STORAGE_OLD_V1_KEY);
     const list = raw ? JSON.parse(raw) : [];
     return Array.isArray(list) ? list : [];
   } catch {
@@ -197,57 +214,42 @@ export function setActiveCharacterId(id) {
 }
 
 export function upsertCustomCharacter(payload) {
-  const {
-    id,
-    name,
-    title,
-    skillId,
-    skinTone,
-    hairStyle,
-    hairColor,
-    eyeLeft,
-    eyeRight,
-    outfitStyle,
-    outfitColor,
-    hat,
-    accentColor,
-    photoMode,
-    photoDataUrl
-  } = payload;
-
-  const cleanName = String(name || "").trim().slice(0, 28);
+  const cleanName = String(payload.name || "").trim().slice(0, 28);
   if (!cleanName) throw new Error("Nama karakter wajib diisi.");
 
-  if (MAIN_CHARACTERS.some(m => m.id === id)) {
+  if (MAIN_CHARACTERS.some(m => m.id === payload.id)) {
     throw new Error("Karakter utama tidak dapat diubah.");
   }
 
-  const preset = SKILL_PRESETS[skillId] || SKILL_PRESETS.score_master;
+  const preset = SKILL_PRESETS[payload.skillId] || SKILL_PRESETS.score_master;
   const list = getCustomCharacters();
-  const charId = id || `custom_${Date.now()}`;
+  const charId = payload.id || `custom_${Date.now()}`;
   const existing = list.find(c => c.id === charId);
 
-  const finalHairColor = hairColor || "#c084fc";
-  const finalPhoto = photoDataUrl !== undefined ? photoDataUrl : (existing?.photoDataUrl || null);
-  const finalPhotoMode = finalPhoto ? (photoMode || "face") : "none";
+  const finalHairColor = payload.hairColor || "#38bdf8";
+  const finalPhoto = payload.photoDataUrl !== undefined ? payload.photoDataUrl : (existing?.photoDataUrl || null);
+  const finalPhotoMode = finalPhoto ? (payload.photoMode || "face") : "none";
 
   const record = {
     id: charId,
     isMain: false,
     name: cleanName,
-    title: String(title || "Custom Hero").trim().slice(0, 32) || "Custom Hero",
-    skillId: skillId || "score_master",
+    title: String(payload.title || "Custom Hero").trim().slice(0, 32) || "Custom Hero",
+    skillId: payload.skillId || "score_master",
     skillText: preset.label,
-    skinTone: skinTone || "#ffe8d9",
-    hairStyle: hairStyle || "long",
+    skinTone: payload.skinTone || "#ffe8d9",
+    hairStyle: payload.hairStyle || "long",
+    bangsStyle: payload.bangsStyle || "sharp",
     hairColor: finalHairColor,
     hairShade: shadeHexColor(finalHairColor, 0.72),
-    eyeLeft: eyeLeft || "#38bdf8",
-    eyeRight: eyeRight || eyeLeft || "#38bdf8",
-    outfitStyle: outfitStyle || "uniform",
-    outfitColor: outfitColor || "#1e293b",
-    hat: hat || "none",
-    accentColor: accentColor || "#c084fc",
+    eyeStyle: payload.eyeStyle || "sparkle",
+    eyeLeft: payload.eyeLeft || "#38bdf8",
+    eyeRight: payload.eyeRight || payload.eyeLeft || "#38bdf8",
+    outfitStyle: payload.outfitStyle || "uniform",
+    outfitColor: payload.outfitColor || "#1e293b",
+    hat: payload.hat || "none",
+    faceAcc: payload.faceAcc || "none",
+    accentColor: payload.accentColor || "#a3e635",
     photoMode: finalPhotoMode,
     photoDataUrl: finalPhoto,
     ...preset
@@ -347,7 +349,7 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.fill();
   }
 
-  // Jika memilih mode Full Sprite PNG transparan
+  // Mode Full Sprite PNG Transparan
   if (char.photoMode === "sprite" && char.photoDataUrl) {
     const img = getCachedImage(char.photoDataUrl);
     const bob = running ? Math.sin(time * 16) * 2.5 : Math.sin(time * 5) * 1.5;
@@ -361,10 +363,10 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
   const sway = Math.sin(time * 7) * 3;
   const legSwing = running ? Math.sin(time * 16) * 6 : 0;
   const skin = char.skinTone || "#ffe8d9";
-  const hairMain = char.hairColor || "#e2e8f0";
-  const hairBack = char.hairShade || shadeHexColor(hairMain, 0.72);
-  const outfit = char.outfitColor || "#312e81";
-  const accent = char.accentColor || "#c084fc";
+  const hairMain = char.hairColor || "#38bdf8";
+  const hairBack = shadeHexColor(hairMain, 0.72);
+  const outfit = char.outfitColor || "#1e293b";
+  const accent = char.accentColor || "#a3e635";
 
   /* 1. RAMBUT BELAKANG */
   ctx.fillStyle = hairBack;
@@ -384,16 +386,28 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
   } else if (char.hairStyle === "spiky") {
     ctx.beginPath();
     ctx.moveTo(-15, -10);
-    ctx.lineTo(-20, -18);
-    ctx.lineTo(-10, -22);
-    ctx.lineTo(0, -26);
-    ctx.lineTo(10, -22);
-    ctx.lineTo(20, -18);
+    ctx.lineTo(-21, -18);
+    ctx.lineTo(-10, -23);
+    ctx.lineTo(0, -27);
+    ctx.lineTo(10, -23);
+    ctx.lineTo(21, -18);
     ctx.lineTo(15, -10);
     ctx.closePath();
     ctx.fill();
+  } else if (char.hairStyle === "wolf") {
+    ctx.beginPath();
+    ctx.roundRect(-16 + sway * 0.3, -12, 32, 23, 8);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-16, 6);
+    ctx.lineTo(-20, 14);
+    ctx.lineTo(-11, 10);
+    ctx.moveTo(16, 6);
+    ctx.lineTo(20, 14);
+    ctx.lineTo(11, 10);
+    ctx.fill();
   } else {
-    // Long hair default
+    // Long hair
     ctx.beginPath();
     ctx.roundRect(-16 + sway * 0.4, -12, 32, 30, 10);
     ctx.fill();
@@ -404,21 +418,20 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
   ctx.fillRect(-7 + legSwing * 0.5, 13, 5, 9);
   ctx.fillRect(2 - legSwing * 0.5, 13, 5, 9);
 
-  // Tangan chibi di samping badan
+  // Tangan chibi
   ctx.beginPath();
   ctx.arc(-11, 8 - legSwing * 0.25, 3.2, 0, Math.PI * 2);
   ctx.arc(11, 8 + legSwing * 0.25, 3.2, 0, Math.PI * 2);
   ctx.fill();
 
   // Sepatu
-  ctx.fillStyle = outfit;
+  ctx.fillStyle = accent;
   ctx.fillRect(-8 + legSwing * 0.5, 19, 7, 4);
   ctx.fillRect(2 - legSwing * 0.5, 19, 7, 4);
 
-  /* 3. KOSTUM / BAJU CHIBI */
+  /* 3. MODEL BAJU / KOSTUM */
   ctx.fillStyle = outfit;
   if (char.outfitStyle === "hoodie") {
-    // Jaket / Hoodie Cyber
     ctx.beginPath();
     ctx.roundRect(-11, 1, 22, 14, 4);
     ctx.fill();
@@ -429,7 +442,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.lineTo(0, 14);
     ctx.stroke();
   } else if (char.outfitStyle === "uniform") {
-    // Seragam Akademi / Sailor
     ctx.beginPath();
     ctx.moveTo(-9, 1);
     ctx.lineTo(9, 1);
@@ -437,7 +449,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.lineTo(-12, 15);
     ctx.closePath();
     ctx.fill();
-    // Kerah putih + dasi pita
     ctx.fillStyle = "#f8fafc";
     ctx.beginPath();
     ctx.moveTo(-6, 1);
@@ -448,7 +459,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.fillStyle = accent;
     ctx.fillRect(-1.5, 4, 3, 7);
   } else if (char.outfitStyle === "cloak") {
-    // Jubah Petualang / RPG
     ctx.beginPath();
     ctx.moveTo(-12, 1);
     ctx.lineTo(12, 1);
@@ -459,8 +469,27 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.strokeStyle = accent;
     ctx.lineWidth = 1.8;
     ctx.stroke();
+  } else if (char.outfitStyle === "kimono") {
+    ctx.beginPath();
+    ctx.moveTo(-10, 1);
+    ctx.lineTo(10, 1);
+    ctx.lineTo(13, 16);
+    ctx.lineTo(-13, 16);
+    ctx.closePath();
+    ctx.fill();
+    // Sabuk Obi
+    ctx.fillStyle = accent;
+    ctx.fillRect(-11, 8, 22, 4);
+  } else if (char.outfitStyle === "armor") {
+    ctx.beginPath();
+    ctx.roundRect(-12, 1, 24, 14, 3);
+    ctx.fill();
+    ctx.fillStyle = accent;
+    ctx.fillRect(-13, 1, 5, 5);
+    ctx.fillRect(8, 1, 5, 5);
+    ctx.fillRect(-4, 5, 8, 5);
   } else {
-    // Gaun / Dress Chibi
+    // Dress / Gaun
     ctx.beginPath();
     ctx.moveTo(-9, 1);
     ctx.lineTo(9, 1);
@@ -481,7 +510,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
   ctx.fill();
 
   if (char.photoMode === "face" && char.photoDataUrl) {
-    // Tempel foto wajah ke dalam kepala chibi (tetap memakai rambut & aksesori chibi!)
     const img = getCachedImage(char.photoDataUrl);
     ctx.save();
     ctx.beginPath();
@@ -492,21 +520,57 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     }
     ctx.restore();
   } else {
-    // Mata Anime Besar
-    ctx.fillStyle = char.eyeLeft || "#a855f7";
-    ctx.beginPath();
-    ctx.ellipse(-5, -9, 2.7, 3.6, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const eStyle = char.eyeStyle || "sparkle";
+    const leftCol = char.eyeLeft || "#38bdf8";
+    const rightCol = char.eyeRight || leftCol;
 
-    ctx.fillStyle = char.eyeRight || "#a855f7";
-    ctx.beginPath();
-    ctx.ellipse(5, -9, 2.7, 3.6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Kilau mata anime
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(-6, -11, 1.8, 1.8);
-    ctx.fillRect(4, -11, 1.8, 1.8);
+    if (eStyle === "happy") {
+      ctx.strokeStyle = leftCol;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-5, -8, 3, Math.PI, 0);
+      ctx.stroke();
+      ctx.strokeStyle = rightCol;
+      ctx.beginPath();
+      ctx.arc(5, -8, 3, Math.PI, 0);
+      ctx.stroke();
+    } else if (eStyle === "cool") {
+      // Mata tajam / tsundere
+      ctx.fillStyle = leftCol;
+      ctx.beginPath();
+      ctx.ellipse(-5, -9, 3, 2.5, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = rightCol;
+      ctx.beginPath();
+      ctx.ellipse(5, -9, 3, 2.5, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-6, -10, 1.5, 1.5);
+      ctx.fillRect(4, -10, 1.5, 1.5);
+    } else if (eStyle === "gentle") {
+      // Mata lembut / setengah tertutup
+      ctx.fillStyle = leftCol;
+      ctx.beginPath();
+      ctx.arc(-5, -9, 3, 0, Math.PI);
+      ctx.fill();
+      ctx.fillStyle = rightCol;
+      ctx.beginPath();
+      ctx.arc(5, -9, 3, 0, Math.PI);
+      ctx.fill();
+    } else {
+      // Mata besar berbinar (Sparkle)
+      ctx.fillStyle = leftCol;
+      ctx.beginPath();
+      ctx.ellipse(-5, -9, 2.8, 3.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = rightCol;
+      ctx.beginPath();
+      ctx.ellipse(5, -9, 2.8, 3.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-6, -11, 1.8, 1.8);
+      ctx.fillRect(4, -11, 1.8, 1.8);
+    }
 
     // Pipi merona & senyum
     ctx.fillStyle = "rgba(255, 105, 135, 0.45)";
@@ -520,19 +584,72 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.stroke();
   }
 
-  /* 5. PONI RAMBUT DEPAN */
-  ctx.fillStyle = hairMain;
-  ctx.beginPath();
-  ctx.arc(0, -12, 13.5, Math.PI, 0);
-  ctx.lineTo(12, -8);
-  ctx.lineTo(6, -13);
-  ctx.lineTo(0, -7);
-  ctx.lineTo(-6, -13);
-  ctx.lineTo(-12, -8);
-  ctx.closePath();
-  ctx.fill();
+  /* 5. AKSESORI WAJAH */
+  if (char.faceAcc === "glasses") {
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(-5, -9, 4.2, 0, Math.PI * 2);
+    ctx.arc(5, -9, 4.2, 0, Math.PI * 2);
+    ctx.moveTo(-1, -9);
+    ctx.lineTo(1, -9);
+    ctx.stroke();
+  } else if (char.faceAcc === "visor") {
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = 0.82;
+    ctx.beginPath();
+    ctx.roundRect(-10, -12, 20, 6, 3);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  } else if (char.faceAcc === "bandaid") {
+    ctx.fillStyle = "#fcd34d";
+    ctx.fillRect(5, -6.5, 5, 2.5);
+  } else if (char.faceAcc === "mask") {
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.roundRect(-8, -7, 16, 7, 3);
+    ctx.fill();
+  }
 
-  /* 6. AKSESORI KEPALA */
+  /* 6. PONI RAMBUT DEPAN */
+  ctx.fillStyle = hairMain;
+  const bangs = char.bangsStyle || "sharp";
+  if (bangs === "blunt") {
+    ctx.beginPath();
+    ctx.arc(0, -12, 13.5, Math.PI, 0);
+    ctx.lineTo(13, -10);
+    ctx.lineTo(-13, -10);
+    ctx.closePath();
+    ctx.fill();
+  } else if (bangs === "curtain") {
+    ctx.beginPath();
+    ctx.arc(0, -12, 13.5, Math.PI, 0);
+    ctx.lineTo(12, -6);
+    ctx.lineTo(0, -14);
+    ctx.lineTo(-12, -6);
+    ctx.closePath();
+    ctx.fill();
+  } else if (bangs === "side") {
+    ctx.beginPath();
+    ctx.arc(0, -12, 13.5, Math.PI, 0);
+    ctx.lineTo(13, -7);
+    ctx.lineTo(-11, -13);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    // Sharp anime bangs
+    ctx.beginPath();
+    ctx.arc(0, -12, 13.5, Math.PI, 0);
+    ctx.lineTo(12, -8);
+    ctx.lineTo(6, -13);
+    ctx.lineTo(0, -7);
+    ctx.lineTo(-6, -13);
+    ctx.lineTo(-12, -8);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  /* 7. AKSESORI KEPALA / TOPI */
   if (char.hat === "witch") {
     ctx.fillStyle = "#3b0764";
     ctx.beginPath();
@@ -566,7 +683,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.ellipse(0, -27, 9, 2.6, 0, 0, Math.PI * 2);
     ctx.stroke();
   } else if (char.hat === "neko") {
-    // Telinga Kucing Anime
     ctx.fillStyle = hairMain;
     ctx.beginPath();
     ctx.moveTo(-12, -18);
@@ -578,7 +694,6 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.lineTo(2, -21);
     ctx.closePath();
     ctx.fill();
-    // Bagian dalam telinga pink
     ctx.fillStyle = "#fb7185";
     ctx.beginPath();
     ctx.moveTo(-10, -19);
@@ -588,6 +703,41 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.moveTo(10, -19);
     ctx.lineTo(8.5, -26.5);
     ctx.lineTo(4, -21);
+    ctx.closePath();
+    ctx.fill();
+  } else if (char.hat === "kitsune") {
+    ctx.fillStyle = "#f97316";
+    ctx.beginPath();
+    ctx.moveTo(-13, -17);
+    ctx.lineTo(-10, -32);
+    ctx.lineTo(-2, -21);
+    ctx.closePath();
+    ctx.moveTo(13, -17);
+    ctx.lineTo(10, -32);
+    ctx.lineTo(2, -21);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#fef3c7";
+    ctx.beginPath();
+    ctx.moveTo(-11, -18);
+    ctx.lineTo(-9.5, -28);
+    ctx.lineTo(-4, -21);
+    ctx.closePath();
+    ctx.moveTo(11, -18);
+    ctx.lineTo(9.5, -28);
+    ctx.lineTo(4, -21);
+    ctx.closePath();
+    ctx.fill();
+  } else if (char.hat === "horns") {
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.moveTo(-11, -19);
+    ctx.quadraticCurveTo(-15, -28, -8, -31);
+    ctx.quadraticCurveTo(-7, -25, -6, -21);
+    ctx.closePath();
+    ctx.moveTo(11, -19);
+    ctx.quadraticCurveTo(15, -28, 8, -31);
+    ctx.quadraticCurveTo(7, -25, 6, -21);
     ctx.closePath();
     ctx.fill();
   } else if (char.hat === "crown") {
@@ -611,6 +761,13 @@ export function drawAnimeCharacter(ctx, char, x, y, options = {}) {
     ctx.fillStyle = "#1e293b";
     ctx.fillRect(-17, -14, 4, 9);
     ctx.fillRect(13, -14, 4, 9);
+  } else if (char.hat === "cap") {
+    ctx.fillStyle = outfit;
+    ctx.beginPath();
+    ctx.arc(0, -17, 13.5, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = accent;
+    ctx.fillRect(-2, -19, 17, 3);
   }
 
   ctx.restore();
