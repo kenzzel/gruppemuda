@@ -4,6 +4,7 @@ const SHELL = [
   '/index.html',
   '/styles.css',
   '/app.js',
+  '/smooth-scroll.js',
   '/member.html',
   '/members.html',
   '/register.html',
