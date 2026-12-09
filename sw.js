@@ -1,4 +1,4 @@
-const CACHE_NAME = "gp-full-app-v3";
+const CACHE_NAME = "gp-full-app-v4";
 const APP_ASSETS = [
   "/",
   "/index.html",
@@ -8,12 +8,13 @@ const APP_ASSETS = [
   "/game-shooter.html",
   "/game-runner.html",
   "/game-breaker.html",
+  "/styles.css",
   "/arcade.css",
   "/arcade-core.js?v=4",
   "/pwa.js",
   "/manifest.webmanifest",
-  "/icon-192.png",
-  "/icon-512.png"
+  "/icons/icon-192.png",
+  "/icons/icon-512.png"
 ];
 
 self.addEventListener("install", event => {
