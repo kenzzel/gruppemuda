@@ -13,6 +13,321 @@ let bestSessionScore = 0;
 let pendingClaim = null;
 let activeTab = "shooter";
 
+/* ================= ROSTER KARAKTER ANIME + RENDERER CHIBI ================= */
+const ANIME_ROSTER = [
+  {
+    id: "elaina",
+    name: "Elaina",
+    title: "Ashen Witch",
+    skillText: "+15% Bonus Skor & Tembakan Sihir Bintang",
+    hairColor: "#e2e8f0",
+    hairShade: "#94a3b8",
+    hairStyle: "long",
+    eyeLeft: "#a855f7",
+    eyeRight: "#a855f7",
+    outfitColor: "#4c1d95",
+    accentColor: "#c084fc",
+    hat: "witch",
+    scoreMult: 1.15,
+    fireRateMult: 1,
+    startShield: 20,
+    jumpMult: 1,
+    paddleBonus: 0,
+    orbMagnet: 0
+  },
+  {
+    id: "kurumi",
+    name: "Kurumi",
+    title: "Crimson Spirit",
+    skillText: "Tembakan Cepat +25% & Lompatan Tinggi",
+    hairColor: "#18181b",
+    hairShade: "#09090b",
+    hairStyle: "twintail",
+    eyeLeft: "#ef4444",
+    eyeRight: "#facc15",
+    outfitColor: "#991b1b",
+    accentColor: "#ff3b5c",
+    hat: "ribbon",
+    scoreMult: 1.0,
+    fireRateMult: 0.78,
+    startShield: 0,
+    jumpMult: 1.1,
+    paddleBonus: 0,
+    orbMagnet: 0
+  },
+  {
+    id: "alya",
+    name: "Alya",
+    title: "Silver Frost",
+    skillText: "Shield Awal +70 & Paddle Lebih Lebar",
+    hairColor: "#f8fafc",
+    hairShade: "#cbd5e1",
+    hairStyle: "long",
+    eyeLeft: "#38bdf8",
+    eyeRight: "#38bdf8",
+    outfitColor: "#1e3a8a",
+    accentColor: "#7dd3fc",
+    hat: "ribbon",
+    scoreMult: 1.0,
+    fireRateMult: 1,
+    startShield: 70,
+    jumpMult: 1,
+    paddleBonus: 28,
+    orbMagnet: 0
+  },
+  {
+    id: "mahiru",
+    name: "Mahiru",
+    title: "Golden Angel",
+    skillText: "Magnet Orb Luas & +10% Bonus Skor",
+    hairColor: "#fde047",
+    hairShade: "#eab308",
+    hairStyle: "long",
+    eyeLeft: "#d97706",
+    eyeRight: "#d97706",
+    outfitColor: "#fef3c7",
+    accentColor: "#c8ff00",
+    hat: "halo",
+    scoreMult: 1.1,
+    fireRateMult: 0.92,
+    startShield: 35,
+    jumpMult: 1.04,
+    paddleBonus: 12,
+    orbMagnet: 75
+  }
+];
+
+let selectedChar = ANIME_ROSTER[0];
+let customSpriteImg = null;
+
+/**
+ * Menggambar karakter anime chibi pada Canvas (atau sprite PNG upload jika ada)
+ */
+function drawAnimeCharacter(ctx, char, x, y, options = {}) {
+  const {
+    scale = 1,
+    time = 0,
+    running = false,
+    ducking = false,
+    broom = false
+  } = options;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, ducking ? scale * 0.65 : scale);
+
+  // Jika pemain upload PNG anime kustom
+  if (customSpriteImg) {
+    const bob = Math.sin(time * 8) * 2;
+    ctx.drawImage(customSpriteImg, -24, -26 + bob, 48, 52);
+    ctx.restore();
+    return;
+  }
+
+  const sway = Math.sin(time * 7) * 3;
+  const legSwing = running ? Math.sin(time * 16) * 6 : 0;
+
+  // Sapu sihir / hoverboard neon saat mode Space Shooter
+  if (broom) {
+    ctx.strokeStyle = char.accentColor;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-22, 16);
+    ctx.lineTo(22, 16);
+    ctx.stroke();
+
+    ctx.fillStyle = "#c8ff00";
+    ctx.beginPath();
+    ctx.moveTo(-22, 16);
+    ctx.lineTo(-30, 11);
+    ctx.lineTo(-28, 21);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Rambut belakang (Long / Twintails)
+  ctx.fillStyle = char.hairShade;
+  if (char.hairStyle === "twintail") {
+    // Twintail kiri & kanan
+    ctx.beginPath();
+    ctx.ellipse(-15 + sway * 0.6, 2, 6, 16, 0.25, 0, Math.PI * 2);
+    ctx.ellipse(15 + sway * 0.6, 2, 6, 16, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Rambut panjang terurai
+    ctx.beginPath();
+    ctx.roundRect(-16 + sway * 0.4, -12, 32, 30, 10);
+    ctx.fill();
+  }
+
+  // Kaki chibi
+  ctx.fillStyle = "#ffe4d6";
+  ctx.fillRect(-7 + legSwing * 0.5, 13, 5, 9);
+  ctx.fillRect(2 - legSwing * 0.5, 13, 5, 9);
+  // Sepatu
+  ctx.fillStyle = char.outfitColor;
+  ctx.fillRect(-8 + legSwing * 0.5, 19, 7, 4);
+  ctx.fillRect(2 - legSwing * 0.5, 19, 7, 4);
+
+  // Kostum / Gaun Chibi
+  ctx.fillStyle = char.outfitColor;
+  ctx.beginPath();
+  ctx.moveTo(-9, 1);
+  ctx.lineTo(9, 1);
+  ctx.lineTo(13, 15);
+  ctx.lineTo(-13, 15);
+  ctx.closePath();
+  ctx.fill();
+
+  // Pita kerah baju
+  ctx.fillStyle = char.accentColor;
+  ctx.beginPath();
+  ctx.arc(0, 3, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Kepala Chibi
+  ctx.fillStyle = "#ffe8d9";
+  ctx.beginPath();
+  ctx.arc(0, -10, 13, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Mata Anime Besar + Kilau Putih
+  ctx.fillStyle = char.eyeLeft;
+  ctx.beginPath();
+  ctx.ellipse(-5, -9, 2.7, 3.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = char.eyeRight;
+  ctx.beginPath();
+  ctx.ellipse(5, -9, 2.7, 3.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Highlight mata anime
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(-6, -11, 1.8, 1.8);
+  ctx.fillRect(4, -11, 1.8, 1.8);
+
+  // Blush pipi imut
+  ctx.fillStyle = "rgba(255, 105, 135, 0.45)";
+  ctx.fillRect(-9, -6, 3.5, 1.8);
+  ctx.fillRect(5.5, -6, 3.5, 1.8);
+
+  // Senyum kecil
+  ctx.strokeStyle = "#9f1239";
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.arc(0, -5, 2, 0.1 * Math.PI, 0.9 * Math.PI);
+  ctx.stroke();
+
+  // Poni Rambut Anime (Bangs)
+  ctx.fillStyle = char.hairColor;
+  ctx.beginPath();
+  ctx.arc(0, -12, 13.5, Math.PI, 0);
+  ctx.lineTo(12, -8);
+  ctx.lineTo(6, -13);
+  ctx.lineTo(0, -7);
+  ctx.lineTo(-6, -13);
+  ctx.lineTo(-12, -8);
+  ctx.closePath();
+  ctx.fill();
+
+  // Aksesori Kepala (Topi Penyihir / Pita / Halo)
+  if (char.hat === "witch") {
+    ctx.fillStyle = "#3b0764";
+    ctx.beginPath();
+    ctx.ellipse(0, -21, 18, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-10, -21);
+    ctx.lineTo(2, -36);
+    ctx.lineTo(10, -21);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = char.accentColor;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  } else if (char.hat === "ribbon") {
+    ctx.fillStyle = char.accentColor;
+    ctx.beginPath();
+    ctx.moveTo(0, -22);
+    ctx.lineTo(-9, -27);
+    ctx.lineTo(-7, -19);
+    ctx.closePath();
+    ctx.moveTo(0, -22);
+    ctx.lineTo(9, -27);
+    ctx.lineTo(7, -19);
+    ctx.closePath();
+    ctx.fill();
+  } else if (char.hat === "halo") {
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, -27, 9, 2.6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function renderCharacterRoster() {
+  const grid = $("#char-grid");
+  grid.innerHTML = "";
+  ANIME_ROSTER.forEach(char => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = `char-card${char.id === selectedChar.id ? " active" : ""}`;
+    card.innerHTML = `
+      <div class="char-card-top">
+        <canvas class="char-preview-canvas" width="64" height="64"></canvas>
+        <div>
+          <strong>${char.name}</strong>
+          <small>${char.title}</small>
+        </div>
+      </div>
+      <p>${char.skillText}</p>
+    `;
+
+    const miniCanvas = card.querySelector("canvas");
+    const mctx = miniCanvas.getContext("2d");
+    drawAnimeCharacter(mctx, char, 32, 38, { scale: 1.15 });
+
+    card.addEventListener("click", () => {
+      selectedChar = char;
+      $("#selected-char-badge").textContent = `AKTIF: ${char.name.toUpperCase()} (${char.title.toUpperCase()})`;
+      document.querySelectorAll(".char-card").forEach(c => c.classList.remove("active"));
+      card.classList.add("active");
+      SFX.powerup();
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+// Upload sprite PNG karakter anime kustom
+$("#custom-char-upload").addEventListener("change", e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      customSpriteImg = img;
+      $("#custom-char-reset").classList.remove("hidden");
+      $("#selected-char-badge").textContent = `CUSTOM PNG AKTIF (${selectedChar.name.toUpperCase()} SKILL)`;
+      SFX.powerup();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+$("#custom-char-reset").addEventListener("click", () => {
+  customSpriteImg = null;
+  $("#custom-char-upload").value = "";
+  $("#custom-char-reset").classList.add("hidden");
+  $("#selected-char-badge").textContent = `AKTIF: ${selectedChar.name.toUpperCase()} (${selectedChar.title.toUpperCase()})`;
+});
+
 /* ================= PROCEDURAL SYNTH AUDIO (WEB AUDIO API) ================= */
 let audioCtx = null;
 let sfxEnabled = true;
@@ -169,7 +484,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
 });
 
 /* ============================================================================
-   GAME 1: VOID VANGUARD (SPACE BULLET-HELL / WAVE SHOOTER)
+   GAME 1: VOID VANGUARD (ANIME MAGICAL SPACE SHOOTER)
    ============================================================================ */
 (() => {
   const canvas = $("#shooter-canvas");
@@ -181,6 +496,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
   const H = canvas.height;
 
   let running = false;
+  let elapsed = 0;
   let score = 0;
   let wave = 1;
   let combo = 1;
@@ -236,8 +552,8 @@ document.querySelectorAll(".game-tab").forEach(tab => {
     shake = 18;
     SFX.boom();
     enemyBullets = [];
-    addParticles(player.x, player.y, "#c8ff00", 45, 360);
-    addFloater(W / 2, H / 2, "EMP NOVA DETONATED!", "#c8ff00");
+    addParticles(player.x, player.y, selectedChar.accentColor, 45, 360);
+    addFloater(W / 2, H / 2, `${selectedChar.name.toUpperCase()} NOVA!`, "#c8ff00");
     enemies.forEach(e => {
       e.hp -= 120;
       addParticles(e.x, e.y, "#9d4edd", 12, 200);
@@ -267,7 +583,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
 
     const roll = Math.random();
     if (roll < 0.25 && wave >= 2) {
-      // Armored Cruiser
       enemies.push({
         type: "tank",
         x: 50 + Math.random() * (W - 100),
@@ -281,7 +596,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
         scoreVal: 140
       });
     } else if (roll < 0.6) {
-      // Zigzag Interceptor
       enemies.push({
         type: "zigzag",
         x: 40 + Math.random() * (W - 80),
@@ -295,7 +609,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
         scoreVal: 90
       });
     } else {
-      // Scout Drone
       enemies.push({
         type: "scout",
         x: 35 + Math.random() * (W - 70),
@@ -319,7 +632,17 @@ document.querySelectorAll(".game-tab").forEach(tab => {
     shake = 0;
     enemiesSpawnedInWave = 0;
     enemiesPerWave = 9;
-    player = { x: W / 2, y: H - 75, r: 16, hp: 100, shield: 40, weapon: 1, weaponTimer: 0, bombs: 1, invuln: 1 };
+    player = {
+      x: W / 2,
+      y: H - 75,
+      r: 16,
+      hp: 100,
+      shield: selectedChar.startShield,
+      weapon: 1,
+      weaponTimer: 0,
+      bombs: 1,
+      invuln: 1
+    };
     bullets = [];
     enemyBullets = [];
     enemies = [];
@@ -364,7 +687,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
   canvas.addEventListener("pointerup", () => { pointerPos = null; });
 
   function update(dt) {
-    // Background stars
+    elapsed += dt;
     stars.forEach(st => {
       st.y += st.v * dt;
       if (st.y > H) { st.y = 0; st.x = Math.random() * W; }
@@ -383,8 +706,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       if (comboTimer <= 0) combo = 1;
     }
 
-    // Player movement
-    const spd = 330;
+    const spd = 335;
     if (keys["arrowleft"] || keys["a"]) player.x -= spd * dt;
     if (keys["arrowright"] || keys["d"]) player.x += spd * dt;
     if (keys["arrowup"] || keys["w"]) player.y -= spd * dt;
@@ -395,22 +717,21 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       player.y += (pointerPos.y - 34 - player.y) * Math.min(1, 18 * dt);
     }
 
-    player.x = Math.max(22, Math.min(W - 22, player.x));
-    player.y = Math.max(60, Math.min(H - 26, player.y));
+    player.x = Math.max(24, Math.min(W - 24, player.x));
+    player.y = Math.max(60, Math.min(H - 28, player.y));
 
-    // Auto fire
     fireCooldown -= dt;
     if (fireCooldown <= 0) {
-      fireCooldown = player.weapon === 3 ? 0.11 : 0.16;
+      const baseCd = player.weapon === 3 ? 0.11 : 0.16;
+      fireCooldown = baseCd * selectedChar.fireRateMult;
       SFX.laser();
-      bullets.push({ x: player.x, y: player.y - 18, vx: 0, vy: -560, dmg: 12 });
+      bullets.push({ x: player.x, y: player.y - 22, vx: 0, vy: -560, dmg: 12, color: selectedChar.accentColor });
       if (player.weapon >= 2) {
-        bullets.push({ x: player.x - 12, y: player.y - 10, vx: -75, vy: -540, dmg: 10 });
-        bullets.push({ x: player.x + 12, y: player.y - 10, vx: 75, vy: -540, dmg: 10 });
+        bullets.push({ x: player.x - 14, y: player.y - 14, vx: -75, vy: -540, dmg: 10, color: "#c8ff00" });
+        bullets.push({ x: player.x + 14, y: player.y - 14, vx: 75, vy: -540, dmg: 10, color: "#c8ff00" });
       }
     }
 
-    // Spawn wave enemies
     spawnTimer -= dt;
     if (spawnTimer <= 0 && enemiesSpawnedInWave < enemiesPerWave) {
       spawnEnemy();
@@ -424,14 +745,12 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       SFX.powerup();
     }
 
-    // Update bullets
     bullets.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; });
     bullets = bullets.filter(b => b.y > -20 && b.x > -20 && b.x < W + 20);
 
     enemyBullets.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; });
     enemyBullets = enemyBullets.filter(b => b.y < H + 20 && b.x > -20 && b.x < W + 20);
 
-    // Update enemies
     enemies.forEach(e => {
       if (e.type === "boss") {
         if (e.y < e.targetY) e.y += 70 * dt;
@@ -459,7 +778,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       }
     });
 
-    // Bullet vs Enemy collisions
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
       for (let j = enemies.length - 1; j >= 0; j--) {
@@ -467,11 +785,11 @@ document.querySelectorAll(".game-tab").forEach(tab => {
         if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + 5) {
           e.hp -= b.dmg;
           bullets.splice(i, 1);
-          addParticles(b.x, b.y, "#f4f4f6", 4, 90);
+          addParticles(b.x, b.y, b.color, 4, 90);
           SFX.hit();
 
           if (e.hp <= 0) {
-            const gained = e.scoreVal * combo;
+            const gained = Math.round(e.scoreVal * combo * selectedChar.scoreMult);
             score += gained;
             combo = Math.min(8, combo + 1);
             comboTimer = 3.2;
@@ -496,31 +814,29 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       }
     }
 
-    // Powerups
     powerups.forEach(p => { p.y += p.vy * dt; });
     for (let i = powerups.length - 1; i >= 0; i--) {
       const p = powerups[i];
-      if (Math.hypot(p.x - player.x, p.y - player.y) < player.r + 16) {
+      if (Math.hypot(p.x - player.x, p.y - player.y) < player.r + 18) {
         SFX.powerup();
         if (p.kind === "weapon") {
           player.weapon = Math.min(3, player.weapon + 1);
           player.weaponTimer = 11;
-          addFloater(player.x, player.y - 20, "WEAPON UPGRADE!", "#c8ff00");
+          addFloater(player.x, player.y - 24, "MAGIC BOOST!", "#c8ff00");
         } else if (p.kind === "shield") {
           player.shield = Math.min(100, player.shield + 45);
           player.hp = Math.min(100, player.hp + 20);
-          addFloater(player.x, player.y - 20, "SHIELD +45", "#38bdf8");
+          addFloater(player.x, player.y - 24, "BARRIER +45", "#38bdf8");
         } else {
           player.bombs += 1;
           bombBtn.textContent = `💥 EMP Nova (${player.bombs})`;
-          addFloater(player.x, player.y - 20, "+1 EMP NOVA", "#ff3b5c");
+          addFloater(player.x, player.y - 24, "+1 EMP NOVA", "#ff3b5c");
         }
         powerups.splice(i, 1);
       }
     }
     powerups = powerups.filter(p => p.y < H + 30);
 
-    // Player damage check
     function damagePlayer(amount) {
       if (player.invuln > 0) return;
       player.invuln = 0.65;
@@ -538,7 +854,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
         running = false;
         SFX.gameover();
         if (score >= 1200) {
-          registerAchievement("shooter", score, `Void Vanguard ${score.toLocaleString("id-ID")} pts`);
+          registerAchievement("shooter", score, `${selectedChar.name} · Void Vanguard ${score.toLocaleString("id-ID")} pts`);
         }
       }
     }
@@ -558,7 +874,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       }
     }
 
-    // Particles & Floaters
     particles.forEach(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; });
     particles = particles.filter(pt => pt.life > 0);
     floaters.forEach(fl => { fl.y -= 36 * dt; fl.life -= dt; });
@@ -576,13 +891,11 @@ document.querySelectorAll(".game-tab").forEach(tab => {
     ctx.fillStyle = "#060608";
     ctx.fillRect(0, 0, W, H);
 
-    // Stars
     stars.forEach(st => {
       ctx.fillStyle = st.s > 2 ? "#c8ff00" : "rgba(244,244,246,0.45)";
       ctx.fillRect(st.x, st.y, st.s, st.s);
     });
 
-    // Powerups
     powerups.forEach(p => {
       ctx.fillStyle = p.kind === "weapon" ? "#c8ff00" : p.kind === "shield" ? "#38bdf8" : "#ff3b5c";
       ctx.fillRect(p.x - 11, p.y - 11, 22, 22);
@@ -595,9 +908,10 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       ctx.fillText(p.kind[0].toUpperCase(), p.x, p.y + 4);
     });
 
-    // Bullets
-    ctx.fillStyle = "#c8ff00";
-    bullets.forEach(b => ctx.fillRect(b.x - 2, b.y - 8, 4, 14));
+    bullets.forEach(b => {
+      ctx.fillStyle = b.color;
+      ctx.fillRect(b.x - 2.5, b.y - 8, 5, 14);
+    });
 
     ctx.fillStyle = "#ff3b5c";
     enemyBullets.forEach(b => {
@@ -606,7 +920,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       ctx.fill();
     });
 
-    // Enemies
     enemies.forEach(e => {
       ctx.save();
       ctx.translate(e.x, e.y);
@@ -632,42 +945,23 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       ctx.restore();
     });
 
-    // Player Ship
+    // Karakter Anime Chibi Player
     if (player.hp > 0 && (player.invuln <= 0 || Math.floor(player.invuln * 20) % 2 === 0)) {
-      ctx.save();
-      ctx.translate(player.x, player.y);
-      // Thruster flame
-      ctx.fillStyle = "#c8ff00";
-      ctx.beginPath();
-      ctx.moveTo(-6, 14);
-      ctx.lineTo(0, 24 + Math.random() * 10);
-      ctx.lineTo(6, 14);
-      ctx.fill();
-
-      // Hull
-      ctx.fillStyle = "#f4f4f6";
-      ctx.strokeStyle = "#9d4edd";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(0, -20);
-      ctx.lineTo(18, 15);
-      ctx.lineTo(0, 9);
-      ctx.lineTo(-18, 15);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      drawAnimeCharacter(ctx, selectedChar, player.x, player.y, {
+        scale: 1.05,
+        time: elapsed,
+        broom: true
+      });
 
       if (player.shield > 0) {
         ctx.strokeStyle = "#38bdf8";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(0, 0, 25, 0, Math.PI * 2);
+        ctx.arc(player.x, player.y - 2, 27, 0, Math.PI * 2);
         ctx.stroke();
       }
-      ctx.restore();
     }
 
-    // Particles & Floaters
     particles.forEach(pt => {
       ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
       ctx.fillStyle = pt.color;
@@ -682,20 +976,20 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       ctx.fillText(fl.text, fl.x, fl.y);
     });
 
-    // Overlay Start / Game Over
     if (!running) {
       ctx.fillStyle = "rgba(6, 6, 8, 0.78)";
       ctx.fillRect(0, 0, W, H);
+      drawAnimeCharacter(ctx, selectedChar, W / 2, H / 2 - 74, { scale: 1.5, time: elapsed, broom: true });
       ctx.fillStyle = "#c8ff00";
       ctx.font = "800 28px 'Space Grotesk', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(player.hp <= 0 ? "MISSION FAILED" : "VOID VANGUARD", W / 2, H / 2 - 24);
+      ctx.fillText(player.hp <= 0 ? "MISSION FAILED" : `${selectedChar.name.toUpperCase()} READY`, W / 2, H / 2 - 8);
       ctx.fillStyle = "#f4f4f6";
       ctx.font = "700 14px 'JetBrains Mono', monospace";
       ctx.fillText(
         player.hp <= 0 ? `SKOR AKHIR: ${score.toLocaleString("id-ID")} (TARGET: 1.200)` : "TAP LAYAR ATAU KLIK MULAI MISI",
         W / 2,
-        H / 2 + 12
+        H / 2 + 24
       );
     }
     ctx.restore();
@@ -715,7 +1009,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
 })();
 
 /* ============================================================================
-   GAME 2: NEON RUNNER 2099 (ENDLESS CYBER PLATFORMER)
+   GAME 2: NEON RUNNER 2099 (ANIME ENDLESS PLATFORMER)
    ============================================================================ */
 (() => {
   const canvas = $("#runner-canvas");
@@ -727,13 +1021,14 @@ document.querySelectorAll(".game-tab").forEach(tab => {
   const GROUND_Y = H - 54;
 
   let running = false;
+  let elapsed = 0;
   let distance = 0;
   let orbsCollected = 0;
   let speed = 340;
   let spawnTimer = 0;
   let shake = 0;
 
-  let runner = { x: 96, y: GROUND_Y - 42, w: 32, h: 42, vy: 0, jumps: 0, ducking: false };
+  let runner = { x: 96, y: GROUND_Y - 46, w: 32, h: 46, vy: 0, jumps: 0, ducking: false };
   let obstacles = [];
   let orbs = [];
   let particles = [];
@@ -749,7 +1044,8 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       return;
     }
     if (runner.jumps < 2) {
-      runner.vy = runner.jumps === 0 ? -560 : -490;
+      const mult = selectedChar.jumpMult;
+      runner.vy = (runner.jumps === 0 ? -560 : -490) * mult;
       runner.jumps += 1;
       runner.ducking = false;
       SFX.jump();
@@ -760,7 +1056,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
           vx: -80 - Math.random() * 120,
           vy: (Math.random() - 0.5) * 120,
           life: 0.35,
-          color: runner.jumps === 2 ? "#c8ff00" : "#9d4edd"
+          color: runner.jumps === 2 ? "#c8ff00" : selectedChar.accentColor
         });
       }
     }
@@ -770,7 +1066,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
     if (!running) return;
     runner.ducking = active;
     if (active && runner.y + runner.h < GROUND_Y) {
-      runner.vy = 680; // Fast slam
+      runner.vy = 680;
     }
   }
 
@@ -780,7 +1076,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
     speed = 350;
     spawnTimer = 0.8;
     shake = 0;
-    runner = { x: 96, y: GROUND_Y - 42, w: 32, h: 42, vy: 0, jumps: 0, ducking: false };
+    runner = { x: 96, y: GROUND_Y - 46, w: 32, h: 46, vy: 0, jumps: 0, ducking: false };
     obstacles = [];
     orbs = [];
     particles = [];
@@ -811,19 +1107,19 @@ document.querySelectorAll(".game-tab").forEach(tab => {
   });
 
   function update(dt) {
+    elapsed += dt;
     if (!running) return;
     if (shake > 0) shake = Math.max(0, shake - 40 * dt);
 
     speed = Math.min(760, speed + 11 * dt);
-    distance += (speed * dt) / 14;
+    distance += ((speed * dt) / 14) * selectedChar.scoreMult;
 
     buildings.forEach(b => {
       b.x -= speed * 0.25 * dt;
       if (b.x + b.w < 0) b.x = W + 20;
     });
 
-    // Runner physics
-    const targetH = runner.ducking && runner.y + runner.h >= GROUND_Y - 2 ? 22 : 42;
+    const targetH = runner.ducking && runner.y + runner.h >= GROUND_Y - 2 ? 26 : 46;
     if (runner.h !== targetH) {
       runner.y += runner.h - targetH;
       runner.h = targetH;
@@ -837,22 +1133,17 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       runner.jumps = 0;
     }
 
-    // Spawn obstacles & energy orbs
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
       const r = Math.random();
       if (r < 0.35) {
-        // High Laser Drone (must duck or double-jump)
-        obstacles.push({ x: W + 30, y: GROUND_Y - 66, w: 38, h: 24, type: "drone" });
+        obstacles.push({ x: W + 30, y: GROUND_Y - 68, w: 38, h: 24, type: "drone" });
       } else if (r < 0.7) {
-        // Ground Spike Block
         obstacles.push({ x: W + 30, y: GROUND_Y - 36, w: 28, h: 36, type: "spike" });
       } else {
-        // Tall Barrier
         obstacles.push({ x: W + 30, y: GROUND_Y - 58, w: 26, h: 58, type: "wall" });
       }
 
-      // Line of orbs
       for (let i = 0; i < 3; i++) {
         orbs.push({ x: W + 45 + i * 34, y: GROUND_Y - 95 - (i % 2) * 24, r: 8 });
       }
@@ -862,7 +1153,17 @@ document.querySelectorAll(".game-tab").forEach(tab => {
     obstacles.forEach(o => { o.x -= speed * dt; });
     obstacles = obstacles.filter(o => o.x + o.w > -30);
 
-    orbs.forEach(o => { o.x -= speed * dt; });
+    orbs.forEach(o => {
+      o.x -= speed * dt;
+      if (selectedChar.orbMagnet > 0) {
+        const dist = Math.hypot(runner.x + 16 - o.x, runner.y + 20 - o.y);
+        if (dist < selectedChar.orbMagnet + 60) {
+          o.x += (runner.x + 16 - o.x) * 7 * dt;
+          o.y += (runner.y + 20 - o.y) * 7 * dt;
+        }
+      }
+    });
+
     for (let i = orbs.length - 1; i >= 0; i--) {
       const o = orbs[i];
       if (
@@ -879,8 +1180,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
     }
     orbs = orbs.filter(o => o.x > -20);
 
-    // Obstacle collision
-    const pad = 5;
+    const pad = 6;
     for (const o of obstacles) {
       if (
         runner.x + runner.w - pad > o.x + pad &&
@@ -893,7 +1193,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
         SFX.gameover();
         const finalScore = Math.floor(distance);
         if (finalScore >= 600) {
-          registerAchievement("runner", finalScore, `Neon Runner ${finalScore}m`);
+          registerAchievement("runner", finalScore, `${selectedChar.name} · Neon Runner ${finalScore}m`);
         }
         break;
       }
@@ -912,7 +1212,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
     ctx.fillStyle = "#060608";
     ctx.fillRect(0, 0, W, H);
 
-    // Parallax Cyber Skyline
     buildings.forEach(b => {
       ctx.fillStyle = "#101018";
       ctx.fillRect(b.x, GROUND_Y - b.h, b.w, b.h);
@@ -920,13 +1219,11 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       ctx.strokeRect(b.x, GROUND_Y - b.h, b.w, b.h);
     });
 
-    // Ground
     ctx.fillStyle = "#16161d";
     ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
     ctx.fillStyle = "#c8ff00";
     ctx.fillRect(0, GROUND_Y, W, 3);
 
-    // Orbs
     orbs.forEach(o => {
       ctx.fillStyle = "#c8ff00";
       ctx.beginPath();
@@ -934,7 +1231,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       ctx.fill();
     });
 
-    // Obstacles
     obstacles.forEach(o => {
       ctx.fillStyle = o.type === "drone" ? "#9d4edd" : "#ff3b5c";
       ctx.fillRect(o.x, o.y, o.w, o.h);
@@ -943,15 +1239,13 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       ctx.strokeRect(o.x, o.y, o.w, o.h);
     });
 
-    // Runner
-    ctx.fillStyle = "#f4f4f6";
-    ctx.fillRect(runner.x, runner.y, runner.w, runner.h);
-    ctx.strokeStyle = "#c8ff00";
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(runner.x, runner.y, runner.w, runner.h);
-    // Visor
-    ctx.fillStyle = "#c8ff00";
-    ctx.fillRect(runner.x + 18, runner.y + 7, 12, 6);
+    // Karakter Anime Chibi Berlari
+    drawAnimeCharacter(ctx, selectedChar, runner.x + 16, runner.y + runner.h - 23, {
+      scale: 1.08,
+      time: elapsed,
+      running: running && runner.jumps === 0,
+      ducking: runner.ducking
+    });
 
     particles.forEach(pt => {
       ctx.fillStyle = pt.color;
@@ -964,7 +1258,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       ctx.fillStyle = "#c8ff00";
       ctx.font = "800 26px 'Space Grotesk', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(distance > 0 ? `TERTABRAK DI ${Math.floor(distance)}M` : "NEON RUNNER 2099", W / 2, H / 2 - 16);
+      ctx.fillText(distance > 0 ? `TERTABRAK DI ${Math.floor(distance)}M` : `${selectedChar.name.toUpperCase()} RUN`, W / 2, H / 2 - 16);
       ctx.fillStyle = "#f4f4f6";
       ctx.font = "700 13px 'JetBrains Mono', monospace";
       ctx.fillText("TAP LAYAR ATAU TEKAN SPASI UNTUK LOMPAT (TARGET: 600M)", W / 2, H / 2 + 16);
@@ -986,7 +1280,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
 })();
 
 /* ============================================================================
-   GAME 3: CYBER BREAKER DX (BRICK BREAKER + POWER-UPS + MULTI-BALL)
+   GAME 3: CYBER BREAKER DX (ANIME ENERGY PADDLE BREAKER)
    ============================================================================ */
 (() => {
   const canvas = $("#breaker-canvas");
@@ -997,12 +1291,13 @@ document.querySelectorAll(".game-tab").forEach(tab => {
   const H = canvas.height;
 
   let running = false;
+  let elapsed = 0;
   let score = 0;
   let stage = 1;
   let lives = 3;
   let shake = 0;
 
-  let paddle = { x: W / 2 - 48, y: H - 36, w: 96, h: 14, wideTimer: 0 };
+  let paddle = { x: W / 2 - 50, y: H - 54, w: 100, h: 14, wideTimer: 0 };
   let balls = [];
   let bricks = [];
   let capsules = [];
@@ -1047,7 +1342,8 @@ document.querySelectorAll(".game-tab").forEach(tab => {
     score = 0;
     stage = 1;
     lives = 3;
-    paddle = { x: W / 2 - 48, y: H - 36, w: 96, h: 14, wideTimer: 0 };
+    const baseW = 96 + selectedChar.paddleBonus;
+    paddle = { x: W / 2 - baseW / 2, y: H - 54, w: baseW, h: 14, wideTimer: 0 };
     capsules = [];
     particles = [];
     buildStage(stage);
@@ -1088,7 +1384,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
   function destroyBrick(idx) {
     const br = bricks[idx];
     if (!br) return;
-    score += br.tnt ? 90 : 45;
+    score += Math.round((br.tnt ? 90 : 45) * selectedChar.scoreMult);
     burst(br.x + br.w / 2, br.y + br.h / 2, br.color);
     const wasTnt = br.tnt;
     const cx = br.x + br.w / 2;
@@ -1114,6 +1410,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
   }
 
   function update(dt) {
+    elapsed += dt;
     if (!running) return;
     if (shake > 0) shake = Math.max(0, shake - 40 * dt);
 
@@ -1121,12 +1418,12 @@ document.querySelectorAll(".game-tab").forEach(tab => {
     if (keys["arrowright"] || keys["d"]) paddle.x += 440 * dt;
     paddle.x = Math.max(8, Math.min(W - paddle.w - 8, paddle.x));
 
+    const defaultW = 96 + selectedChar.paddleBonus;
     if (paddle.wideTimer > 0) {
       paddle.wideTimer -= dt;
-      paddle.w = paddle.wideTimer > 0 ? 148 : 96;
+      paddle.w = paddle.wideTimer > 0 ? defaultW + 52 : defaultW;
     }
 
-    // Capsules
     capsules.forEach(c => { c.y += c.vy * dt; });
     for (let i = capsules.length - 1; i >= 0; i--) {
       const c = capsules[i];
@@ -1134,7 +1431,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
         SFX.powerup();
         if (c.kind === "wide") {
           paddle.wideTimer = 12;
-          paddle.w = 148;
+          paddle.w = defaultW + 52;
         } else if (balls.length > 0) {
           const base = balls[0];
           balls.push({ x: base.x, y: base.y, vx: -base.vx, vy: base.vy, r: 7 });
@@ -1145,7 +1442,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
     }
     capsules = capsules.filter(c => c.y < H + 20);
 
-    // Balls
     for (let i = balls.length - 1; i >= 0; i--) {
       const b = balls[i];
       b.x += b.vx * dt;
@@ -1155,7 +1451,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       if (b.x + b.r > W - 6) { b.x = W - 6 - b.r; b.vx *= -1; SFX.bounce(); }
       if (b.y - b.r < 6) { b.y = 6 + b.r; b.vy *= -1; SFX.bounce(); }
 
-      // Paddle bounce
       if (
         b.vy > 0 &&
         b.y + b.r >= paddle.y &&
@@ -1172,7 +1467,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
         SFX.bounce();
       }
 
-      // Brick bounce
       for (let j = bricks.length - 1; j >= 0; j--) {
         const br = bricks[j];
         if (b.x + b.r > br.x && b.x - b.r < br.x + br.w && b.y + b.r > br.y && b.y - b.r < br.y + br.h) {
@@ -1200,7 +1494,7 @@ document.querySelectorAll(".game-tab").forEach(tab => {
         running = false;
         SFX.gameover();
         if (score >= 1000) {
-          registerAchievement("breaker", score, `Cyber Breaker ${score.toLocaleString("id-ID")} pts`);
+          registerAchievement("breaker", score, `${selectedChar.name} · Cyber Breaker ${score.toLocaleString("id-ID")} pts`);
         }
       } else {
         SFX.boom();
@@ -1229,7 +1523,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
     ctx.fillStyle = "#060608";
     ctx.fillRect(0, 0, W, H);
 
-    // Bricks
     bricks.forEach(br => {
       ctx.fillStyle = br.color;
       ctx.fillRect(br.x, br.y, br.w, br.h);
@@ -1244,7 +1537,6 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       }
     });
 
-    // Capsules
     capsules.forEach(c => {
       ctx.fillStyle = c.kind === "multi" ? "#c8ff00" : "#9d4edd";
       ctx.fillRect(c.x - 14, c.y - 8, 28, 16);
@@ -1254,13 +1546,18 @@ document.querySelectorAll(".game-tab").forEach(tab => {
       ctx.fillText(c.kind === "multi" ? "3X" : "WIDE", c.x, c.y + 4);
     });
 
-    // Paddle
+    // Karakter Anime Chibi di bawah Energy Paddle
+    drawAnimeCharacter(ctx, selectedChar, paddle.x + paddle.w / 2, paddle.y + 28, {
+      scale: 0.9,
+      time: elapsed
+    });
+
+    // Energy Paddle
     ctx.fillStyle = "#f4f4f6";
     ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
-    ctx.fillStyle = "#c8ff00";
-    ctx.fillRect(paddle.x, paddle.y, paddle.w, 4);
+    ctx.fillStyle = selectedChar.accentColor;
+    ctx.fillRect(paddle.x, paddle.y, paddle.w, 5);
 
-    // Balls
     balls.forEach(b => {
       ctx.fillStyle = "#c8ff00";
       ctx.beginPath();
@@ -1304,4 +1601,5 @@ document.querySelectorAll(".game-tab").forEach(tab => {
   requestAnimationFrame(loop);
 })();
 
+renderCharacterRoster();
 initAuth();
