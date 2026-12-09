@@ -1,17 +1,45 @@
 {
-  "id": "/",
-  "name": "— Grup Pemuda 友",
-  "short_name": "Grup Pemuda",
-  "description": "Komunitas — Grup Pemuda 友",
-  "start_url": "/?source=pwa",
+  "name": "Grup Pemuda — Anime Arcade Studio",
+  "short_name": "Anime Arcade",
+  "description": "Studio karakter anime chibi dan kumpulan mini-game arcade Grup Pemuda.",
+  "start_url": "/game.html",
   "scope": "/",
-  "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
-  "orientation": "portrait",
-  "background_color": "#0b0912",
-  "theme_color": "#0b0912",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070812",
+  "theme_color": "#070812",
   "icons": [
-    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Void Vanguard",
+      "short_name": "Shooter",
+      "url": "/game-shooter.html",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Neon Runner 2099",
+      "short_name": "Runner",
+      "url": "/game-runner.html",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Cyber Breaker DX",
+      "short_name": "Breaker",
+      "url": "/game-breaker.html",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
   ]
 }
