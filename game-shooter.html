@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#070812">
+  <title>Void Vanguard | Anime Arcade</title>
+  <link rel="stylesheet" href="/arcade.css">
+</head>
+<body>
+  <header class="arc-nav">
+    <div class="arc-wrap arc-nav-inner">
+      <a class="arc-brand" href="/game.html">
+        <span class="arc-brand-badge">🚀</span>
+        <span>Void Vanguard<small>SPACE BULLET-HELL</small></span>
+      </a>
+      <nav class="arc-links">
+        <a href="/game.html">← Pilih Game / Karakter</a>
+        <a href="/game-runner.html">⚡ Runner</a>
+        <a href="/game-breaker.html">🧱 Breaker</a>
+        <button id="sfx-btn" type="button" class="arc-btn">🔊 SFX: ON</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="arc-wrap arc-stage-wrap">
+    <div class="arc-stage-top">
+      <div class="arc-active-hero-chip">
+        <canvas id="hud-char-canvas" width="48" height="48" style="border-radius:12px;background:#0f172a"></canvas>
+        <div>
+          <strong id="hud-char-name" style="display:block">Elaina</strong>
+          <small id="hud-char-skill" class="arc-muted">Skill aktif</small>
+        </div>
+        <a href="/game.html" class="arc-btn" style="padding:6px 10px;font-size:12px">Ganti</a>
+      </div>
+      <div class="arc-hud-bar" id="shooter-hud">SKOR: 0 · WAVE: 1 · HP: 100%</div>
+    </div>
+
+    <div class="arc-panel">
+      <div class="arc-canvas-box">
+        <canvas id="shooter-canvas" class="arc-canvas" width="480" height="600"></canvas>
+        <div class="arc-controls-row">
+          <button id="shooter-start" type="button" class="arc-btn arc-btn-primary">Mulai Misi ↗</button>
+          <button id="shooter-bomb" type="button" class="arc-btn">💥 EMP Nova (1)</button>
+        </div>
+      </div>
+
+      <div class="arc-reward-banner">
+        <div>
+          <strong id="reward-title">Capai 1.200 Poin untuk membuka klaim +20 Poin &amp; +35 Saldo!</strong>
+          <p id="reward-status" class="arc-status" aria-live="polite"></p>
+        </div>
+        <button id="claim-btn" type="button" class="arc-btn arc-btn-lime" disabled>🎁 Klaim Reward</button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import {
+      getActiveCharacter,
+      drawAnimeCharacter,
+      getArcadeAccountState,
+      claimArcadeReward,
+      isSfxEnabled,
+      toggleSfx,
+      SFX
+    } from "./arcade-core.js";
+
+    const $ = s => document.querySelector(s);
+    const activeChar = getActiveCharacter();
+
+    // Render HUD Karakter
+    $("#hud-char-name").textContent = `${activeChar.name} (${activeChar.title})`;
+    $("#hud-char-skill").textContent = activeChar.skillText;
+    const hudCv = $("#hud-char-canvas");
+    drawAnimeCharacter(hudCv.getContext("2d"), activeChar, 24, 29, { scale: 0.85 });
+
+    const sfxBtn = $("#sfx-btn");
+    sfxBtn.textContent = isSfxEnabled() ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+    sfxBtn.addEventListener("click", () => {
+      sfxBtn.textContent = toggleSfx() ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+    });
+
+    // Reward State
+    let account = { user: null, claimsUsed: 0 };
+    let unlockedScore = 0;
+
+    function refreshRewardUI() {
+      const btn = $("#claim-btn");
+      const left = Math.max(0, 3 - account.claimsUsed);
+      if (unlockedScore < 1200) {
+        btn.disabled = true;
+        return;
+      }
+      $("#reward-title").textContent = `Target Tercapai! Skor ${unlockedScore.toLocaleString("id-ID")} (Sisa klaim hari ini: ${left}/3)`;
+      btn.disabled = !account.user || left <= 0;
+      if (!account.user) {
+        $("#reward-status").textContent = "Login di Dashboard Member dulu untuk mengklaim reward.";
+      } else if (left <= 0) {
+        $("#reward-status").textContent = "Batas klaim harian (3x) sudah habis.";
+      }
+    }
+
+    $("#claim-btn").addEventListener("click", async () => {
+      const btn = $("#claim-btn");
+      btn.disabled = true;
+      $("#reward-status").textContent = "Mengirim reward…";
+      try {
+        const res = await claimArcadeReward("shooter", unlockedScore);
+        account.claimsUsed += 1;
+        unlockedScore = 0;
+        $("#reward-status").textContent = `Berhasil! +${res.points_added} Poin & +${res.saldo_added} Saldo masuk ke akunmu.`;
+        refreshRewardUI();
+      } catch (err) {
+        $("#reward-status").textContent = err.message;
+        btn.disabled = false;
+      }
+    });
+
+    getArcadeAccountState().then(st => {
+      account = st;
+      refreshRewardUI();
+    });
+
+    /* ================= GAME ENGINE: VOID VANGUARD ================= */
+    const canvas = $("#shooter-canvas");
+    const ctx = canvas.getContext("2d");
+    const hud = $("#shooter-hud");
+    const startBtn = $("#shooter-start");
+    const bombBtn = $("#shooter-bomb");
+    const W = canvas.width;
+    const H = canvas.height;
+
+    let running = false;
+    let elapsed = 0;
+    let score = 0;
+    let wave = 1;
+    let combo = 1;
+    let comboTimer = 0;
+    let shake = 0;
+    let fireCooldown = 0;
+    let spawnTimer = 0;
+    let enemiesSpawnedInWave = 0;
+    let enemiesPerWave = 9;
+
+    const stars = Array.from({ length: 70 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      s: 1 + Math.random() * 2,
+      v: 35 + Math.random() * 110
+    }));
+
+    let player = { x: W / 2, y: H - 75, r: 16, hp: 100, shield: 0, weapon: 1, weaponTimer: 0, bombs: 1, invuln: 0 };
+    let bullets = [];
+    let enemyBullets = [];
+    let enemies = [];
+    let particles = [];
+    let powerups = [];
+    let floaters = [];
+    const keys = {};
+    let pointerPos = null;
+
+    function addParticles(x, y, color, count = 14, speed = 180) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 30 + Math.random() * speed;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 0.35 + Math.random() * 0.35,
+          maxLife: 0.7,
+          color,
+          size: 2 + Math.random() * 3
+        });
+      }
+    }
+
+    function addFloater(x, y, text, color = "#a3e635") {
+      floaters.push({ x, y, text, color, life: 0.85 });
+    }
+
+    function triggerBomb() {
+      if (!running || player.bombs <= 0) return;
+      player.bombs -= 1;
+      bombBtn.textContent = `💥 EMP Nova (${player.bombs})`;
+      shake = 18;
+      SFX.boom();
+      enemyBullets = [];
+      addParticles(player.x, player.y, activeChar.accentColor, 45, 360);
+      addFloater(W / 2, H / 2, `${activeChar.name.toUpperCase()} NOVA!`, "#a3e635");
+      enemies.forEach(e => {
+        e.hp -= 125;
+        addParticles(e.x, e.y, "#a855f7", 12, 200);
+      });
+    }
+
+    bombBtn.addEventListener("click", triggerBomb);
+
+    function spawnEnemy() {
+      const isBoss = enemiesSpawnedInWave === enemiesPerWave - 1 && wave % 3 === 0;
+      if (isBoss) {
+        enemies.push({
+          type: "boss",
+          x: W / 2,
+          y: -50,
+          targetY: 110,
+          vx: 95,
+          r: 42,
+          hp: 380 + wave * 90,
+          maxHp: 380 + wave * 90,
+          shootTimer: 1.1,
+          scoreVal: 600
+        });
+        addFloater(W / 2, 160, "⚠ DREADNOUGHT BOSS!", "#fb7185");
+        return;
+      }
+
+      const roll = Math.random();
+      if (roll < 0.25 && wave >= 2) {
+        enemies.push({
+          type: "tank",
+          x: 50 + Math.random() * (W - 100),
+          y: -30,
+          vy: 68 + wave * 4,
+          vx: 0,
+          r: 22,
+          hp: 55 + wave * 12,
+          maxHp: 55 + wave * 12,
+          shootTimer: 1.4,
+          scoreVal: 140
+        });
+      } else if (roll < 0.6) {
+        enemies.push({
+          type: "zigzag",
+          x: 40 + Math.random() * (W - 80),
+          y: -25,
+          vy: 120 + wave * 8,
+          vx: (Math.random() < 0.5 ? -1 : 1) * 145,
+          r: 15,
+          hp: 24 + wave * 4,
+          maxHp: 24 + wave * 4,
+          shootTimer: 1.9,
+          scoreVal: 90
+        });
+      } else {
+        enemies.push({
+          type: "scout",
+          x: 35 + Math.random() * (W - 70),
+          y: -20,
+          vy: 155 + wave * 10,
+          vx: 0,
+          r: 14,
+          hp: 16 + wave * 3,
+          maxHp: 16 + wave * 3,
+          shootTimer: 99,
+          scoreVal: 60
+        });
+      }
+    }
+
+    function resetGame() {
+      score = 0;
+      wave = 1;
+      combo = 1;
+      comboTimer = 0;
+      shake = 0;
+      enemiesSpawnedInWave = 0;
+      enemiesPerWave = 9;
+      player = {
+        x: W / 2,
+        y: H - 75,
+        r: 16,
+        hp: 100,
+        shield: activeChar.startShield,
+        weapon: 1,
+        weaponTimer: 0,
+        bombs: 1,
+        invuln: 1
+      };
+      bullets = [];
+      enemyBullets = [];
+      enemies = [];
+      particles = [];
+      powerups = [];
+      floaters = [];
+      bombBtn.textContent = "💥 EMP Nova (1)";
+      running = true;
+      startBtn.textContent = "Restart Misi ↻";
+      SFX.powerup();
+    }
+
+    startBtn.addEventListener("click", resetGame);
+
+    window.addEventListener("keydown", e => {
+      keys[e.key.toLowerCase()] = true;
+      if (e.key === " " && running) {
+        e.preventDefault();
+        triggerBomb();
+      }
+    });
+    window.addEventListener("keyup", e => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    function updatePointer(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      pointerPos = {
+        x: ((clientX - rect.left) / rect.width) * W,
+        y: ((clientY - rect.top) / rect.height) * H
+      };
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      if (!running) resetGame();
+      updatePointer(e);
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (e.buttons > 0 || e.pointerType === "touch") updatePointer(e);
+    });
+    canvas.addEventListener("pointerup", () => { pointerPos = null; });
+
+    function update(dt) {
+      elapsed += dt;
+      stars.forEach(st => {
+        st.y += st.v * dt;
+        if (st.y > H) { st.y = 0; st.x = Math.random() * W; }
+      });
+
+      if (!running) return;
+
+      if (shake > 0) shake = Math.max(0, shake - 45 * dt);
+      if (player.invuln > 0) player.invuln -= dt;
+      if (player.weaponTimer > 0) {
+        player.weaponTimer -= dt;
+        if (player.weaponTimer <= 0) player.weapon = 1;
+      }
+      if (comboTimer > 0) {
+        comboTimer -= dt;
+        if (comboTimer <= 0) combo = 1;
+      }
+
+      const spd = 335;
+      if (keys["arrowleft"] || keys["a"]) player.x -= spd * dt;
+      if (keys["arrowright"] || keys["d"]) player.x += spd * dt;
+      if (keys["arrowup"] || keys["w"]) player.y -= spd * dt;
+      if (keys["arrowdown"] || keys["s"]) player.y += spd * dt;
+
+      if (pointerPos) {
+        player.x += (pointerPos.x - player.x) * Math.min(1, 18 * dt);
+        player.y += (pointerPos.y - 34 - player.y) * Math.min(1, 18 * dt);
+      }
+
+      player.x = Math.max(24, Math.min(W - 24, player.x));
+      player.y = Math.max(60, Math.min(H - 28, player.y));
+
+      fireCooldown -= dt;
+      if (fireCooldown <= 0) {
+        const baseCd = player.weapon === 3 ? 0.11 : 0.16;
+        fireCooldown = baseCd * activeChar.fireRateMult;
+        SFX.laser();
+        bullets.push({ x: player.x, y: player.y - 22, vx: 0, vy: -560, dmg: 12, color: activeChar.accentColor });
+        if (player.weapon >= 2) {
+          bullets.push({ x: player.x - 14, y: player.y - 14, vx: -75, vy: -540, dmg: 10, color: "#a3e635" });
+          bullets.push({ x: player.x + 14, y: player.y - 14, vx: 75, vy: -540, dmg: 10, color: "#a3e635" });
+        }
+      }
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0 && enemiesSpawnedInWave < enemiesPerWave) {
+        spawnEnemy();
+        enemiesSpawnedInWave += 1;
+        spawnTimer = Math.max(0.42, 1.05 - wave * 0.05);
+      } else if (enemiesSpawnedInWave >= enemiesPerWave && enemies.length === 0) {
+        wave += 1;
+        enemiesSpawnedInWave = 0;
+        enemiesPerWave = 9 + wave * 2;
+        addFloater(W / 2, H / 2 - 40, `WAVE ${wave}`, "#a3e635");
+        SFX.powerup();
+      }
+
+      bullets.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; });
+      bullets = bullets.filter(b => b.y > -20 && b.x > -20 && b.x < W + 20);
+
+      enemyBullets.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; });
+      enemyBullets = enemyBullets.filter(b => b.y < H + 20 && b.x > -20 && b.x < W + 20);
+
+      enemies.forEach(e => {
+        if (e.type === "boss") {
+          if (e.y < e.targetY) e.y += 70 * dt;
+          else {
+            e.x += e.vx * dt;
+            if (e.x < 65 || e.x > W - 65) e.vx *= -1;
+          }
+          e.shootTimer -= dt;
+          if (e.shootTimer <= 0) {
+            e.shootTimer = 0.85;
+            [-110, -45, 0, 45, 110].forEach(vx => {
+              enemyBullets.push({ x: e.x, y: e.y + 30, vx, vy: 240 });
+            });
+          }
+        } else {
+          e.y += e.vy * dt;
+          e.x += e.vx * dt;
+          if (e.x < 24 || e.x > W - 24) e.vx *= -1;
+          e.shootTimer -= dt;
+          if (e.shootTimer <= 0 && e.y > 40 && e.y < H - 150) {
+            e.shootTimer = 2.1;
+            const ang = Math.atan2(player.y - e.y, player.x - e.x);
+            enemyBullets.push({ x: e.x, y: e.y + 12, vx: Math.cos(ang) * 210, vy: Math.sin(ang) * 210 });
+          }
+        }
+      });
+
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        for (let j = enemies.length - 1; j >= 0; j--) {
+          const e = enemies[j];
+          if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + 5) {
+            e.hp -= b.dmg;
+            bullets.splice(i, 1);
+            addParticles(b.x, b.y, b.color, 4, 90);
+            SFX.hit();
+
+            if (e.hp <= 0) {
+              const gained = Math.round(e.scoreVal * combo * activeChar.scoreMult);
+              score += gained;
+              combo = Math.min(8, combo + 1);
+              comboTimer = 3.2;
+              shake = e.type === "boss" ? 20 : 7;
+              SFX.boom();
+              addParticles(e.x, e.y, e.type === "boss" ? "#a3e635" : "#a855f7", e.type === "boss" ? 42 : 18, 240);
+              addFloater(e.x, e.y, `+${gained}${combo > 1 ? ` (${combo}x)` : ""}`);
+
+              if (Math.random() < 0.22 || e.type === "boss") {
+                const types = ["weapon", "shield", "bomb"];
+                powerups.push({
+                  x: e.x,
+                  y: e.y,
+                  vy: 115,
+                  kind: types[Math.floor(Math.random() * types.length)]
+                });
+              }
+              enemies.splice(j, 1);
+            }
+            break;
+          }
+        }
+      }
+
+      powerups.forEach(p => { p.y += p.vy * dt; });
+      for (let i = powerups.length - 1; i >= 0; i--) {
+        const p = powerups[i];
+        if (Math.hypot(p.x - player.x, p.y - player.y) < player.r + 18) {
+          SFX.powerup();
+          if (p.kind === "weapon") {
+            player.weapon = Math.min(3, player.weapon + 1);
+            player.weaponTimer = 11;
+            addFloater(player.x, player.y - 24, "MAGIC BOOST!", "#a3e635");
+          } else if (p.kind === "shield") {
+            player.shield = Math.min(100, player.shield + 45);
+            player.hp = Math.min(100, player.hp + 20);
+            addFloater(player.x, player.y - 24, "BARRIER +45", "#38bdf8");
+          } else {
+            player.bombs += 1;
+            bombBtn.textContent = `💥 EMP Nova (${player.bombs})`;
+            addFloater(player.x, player.y - 24, "+1 EMP NOVA", "#fb7185");
+          }
+          powerups.splice(i, 1);
+        }
+      }
+      powerups = powerups.filter(p => p.y < H + 30);
+
+      function damagePlayer(amount) {
+        if (player.invuln > 0) return;
+        player.invuln = 0.65;
+        shake = 12;
+        SFX.boom();
+        if (player.shield > 0) {
+          const absorbed = Math.min(player.shield, amount);
+          player.shield -= absorbed;
+          amount -= absorbed;
+        }
+        player.hp -= amount;
+        addParticles(player.x, player.y, "#fb7185", 16, 200);
+        if (player.hp <= 0) {
+          player.hp = 0;
+          running = false;
+          SFX.gameover();
+          if (score >= 1200) {
+            unlockedScore = Math.max(unlockedScore, score);
+            refreshRewardUI();
+          }
+        }
+      }
+
+      enemies.forEach(e => {
+        if (Math.hypot(e.x - player.x, e.y - player.y) < e.r + player.r - 4) {
+          damagePlayer(35);
+        }
+      });
+      enemies = enemies.filter(e => e.y < H + 60);
+
+      for (let i = enemyBullets.length - 1; i >= 0; i--) {
+        const eb = enemyBullets[i];
+        if (Math.hypot(eb.x - player.x, eb.y - player.y) < player.r) {
+          enemyBullets.splice(i, 1);
+          damagePlayer(22);
+        }
+      }
+
+      particles.forEach(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; });
+      particles = particles.filter(pt => pt.life > 0);
+      floaters.forEach(fl => { fl.y -= 36 * dt; fl.life -= dt; });
+      floaters = floaters.filter(fl => fl.life > 0);
+
+      hud.textContent = `SKOR: ${score.toLocaleString("id-ID")} · WAVE: ${wave} · HP: ${player.hp}%`;
+    }
+
+    function draw() {
+      ctx.save();
+      if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+      ctx.fillStyle = "#05060e";
+      ctx.fillRect(0, 0, W, H);
+
+      stars.forEach(st => {
+        ctx.fillStyle = st.s > 2 ? "#a3e635" : "rgba(248,250,252,0.45)";
+        ctx.fillRect(st.x, st.y, st.s, st.s);
+      });
+
+      powerups.forEach(p => {
+        ctx.fillStyle = p.kind === "weapon" ? "#a3e635" : p.kind === "shield" ? "#38bdf8" : "#fb7185";
+        ctx.beginPath();
+        ctx.roundRect(p.x - 11, p.y - 11, 22, 22, 6);
+        ctx.fill();
+        ctx.fillStyle = "#05060e";
+        ctx.font = "bold 12px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(p.kind[0].toUpperCase(), p.x, p.y + 4);
+      });
+
+      bullets.forEach(b => {
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.roundRect(b.x - 2.5, b.y - 8, 5, 14, 3);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = "#fb7185";
+      enemyBullets.forEach(b => {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      enemies.forEach(e => {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        ctx.fillStyle = e.type === "boss" ? "#fb7185" : e.type === "tank" ? "#a855f7" : "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(0, e.r);
+        ctx.lineTo(-e.r, -e.r * 0.7);
+        ctx.lineTo(0, -e.r * 0.35);
+        ctx.lineTo(e.r, -e.r * 0.7);
+        ctx.closePath();
+        ctx.fill();
+
+        if (e.maxHp > 25) {
+          const bw = e.r * 1.8;
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(-bw / 2, -e.r - 12, bw, 5);
+          ctx.fillStyle = "#a3e635";
+          ctx.fillRect(-bw / 2, -e.r - 12, bw * Math.max(0, e.hp / e.maxHp), 5);
+        }
+        ctx.restore();
+      });
+
+      if (player.hp > 0 && (player.invuln <= 0 || Math.floor(player.invuln * 20) % 2 === 0)) {
+        drawAnimeCharacter(ctx, activeChar, player.x, player.y, { scale: 1.05, time: elapsed, broom: true });
+        if (player.shield > 0) {
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(player.x, player.y - 2, 27, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      particles.forEach(pt => {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+      });
+      ctx.globalAlpha = 1;
+
+      floaters.forEach(fl => {
+        ctx.fillStyle = fl.color;
+        ctx.font = "bold 13px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(fl.text, fl.x, fl.y);
+      });
+
+      if (!running) {
+        ctx.fillStyle = "rgba(5, 6, 14, 0.8)";
+        ctx.fillRect(0, 0, W, H);
+        drawAnimeCharacter(ctx, activeChar, W / 2, H / 2 - 74, { scale: 1.5, time: elapsed, broom: true });
+        ctx.fillStyle = "#a3e635";
+        ctx.font = "800 28px 'Outfit', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(player.hp <= 0 ? "MISSION FAILED" : `${activeChar.name.toUpperCase()} READY`, W / 2, H / 2 - 8);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 13px 'JetBrains Mono', monospace";
+        ctx.fillText(
+          player.hp <= 0 ? `SKOR AKHIR: ${score.toLocaleString("id-ID")} (TARGET: 1.200)` : "TAP LAYAR ATAU KLIK MULAI MISI",
+          W / 2,
+          H / 2 + 24
+        );
+      }
+      ctx.restore();
+    }
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
