@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <meta name="theme-color" content="#060608">
+  <title>Chat Member | — Grup Pemuda`友</title>
+  <meta name="description" content="Ruang obrolan dan interaksi pribadi antar member — Grup Pemuda`友.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/member.html">
+      <span class="brand-mark">友</span>
+      <span>— Grup Pemuda<small>MEMBER CHAT ROOM</small></span>
+    </a>
+    <nav>
+      <a href="/member.html">Profil Saya</a>
+      <a href="/members.html">Daftar Member</a>
+      <a href="/saldo.html">Shop</a>
+      <a href="/">Website</a>
+    </nav>
+  </header>
+
+  <main class="wrap admin-wrap chat-page-wrap">
+    <!-- Jika Belum Login -->
+    <section id="login-panel" class="panel admin-panel hidden">
+      <div class="eyebrow"><span class="dot"></span> LOGIN DIPERLUKAN</div>
+      <h2>Masuk untuk mulai chat</h2>
+      <p class="muted">Silakan login terlebih dahulu melalui halaman profil member agar identitasmu terverifikasi.</p>
+      <a class="btn primary" href="/member.html">Masuk ke Akun Member ↗</a>
+    </section>
+
+    <!-- Area Utama Ruang Interaksi Chat Member -->
+    <section id="dashboard">
+      <div class="chat-page-topbar">
+        <div>
+          <div class="eyebrow">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            PRIVATE &amp; COMMUNITY INTERACTION
+          </div>
+          <h1 style="margin:4px 0 2px">Chat <span>Member</span></h1>
+          <p class="muted" style="margin:0">Pilih member di daftar kontak untuk mulai mengobrol secara pribadi.</p>
+        </div>
+        <a href="/member.html" class="btn secondary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Kembali ke Profil
+        </a>
+      </div>
+
+      <section id="chat-section" class="chat-section chat-full-room">
+        <div class="chat-layout panel chat-full-layout">
+          <!-- Sidebar Kontak Member -->
+          <aside class="chat-sidebar">
+            <label class="chat-search-label" for="chat-search">Cari member</label>
+            <input id="chat-search" class="search" type="search" placeholder="Ketik nama member…" autocomplete="off">
+            <div id="chat-contacts" class="chat-contacts"><p class="muted">Memuat daftar member…</p></div>
+          </aside>
+
+          <!-- Jendela Percakapan -->
+          <section class="chat-conversation" aria-label="Percakapan pribadi">
+            <div id="chat-empty" class="chat-empty">
+              <span>友</span>
+              <strong>Pilih member untuk mulai berinteraksi</strong>
+              <p class="muted">Percakapan bersifat pribadi dan hanya terlihat oleh kamu dan lawan bicaramu.</p>
+            </div>
+
+            <div id="chat-active" class="hidden">
+              <header class="chat-person-header">
+                <div class="chat-person-avatar" id="chat-person-avatar">友</div>
+                <div>
+                  <strong id="chat-person-name">Member</strong>
+                  <small id="chat-person-role">MEMBER</small>
+                </div>
+              </header>
+
+              <div id="chat-messages" class="chat-messages chat-messages-tall" aria-live="polite">
+                <p class="muted">Memuat pesan…</p>
+              </div>
+
+              <form id="chat-form" class="chat-compose">
+                <textarea id="chat-message-input" rows="1" maxlength="2000" placeholder="Tulis pesan untuk member ini…" aria-label="Tulis pesan" required></textarea>
+                <button class="btn primary chat-send" type="submit" aria-label="Kirim pesan">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+              </form>
+              <p id="chat-status" class="status" aria-live="polite"></p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="global-member-profile" class="public-profile-modal hidden" role="dialog" aria-modal="true" aria-label="Profil member">
+    <div class="public-profile-card panel global-member-card">
+      <button type="button" class="public-profile-close" data-global-profile-close aria-label="Tutup">×</button>
+      <div id="global-profile-cover" class="global-profile-cover"></div>
+      <div id="global-profile-avatar" class="public-profile-avatar">友</div>
+      <div class="eyebrow">PROFIL ANGGOTA</div>
+      <h2 id="global-profile-name">Member</h2>
+      <span id="global-profile-role" class="role-pill">MEMBER</span>
+      <p id="global-profile-rank" class="global-profile-rank"></p>
+      <p id="global-profile-status" class="presence-label offline">● Offline</p>
+      <p id="global-profile-joined" class="muted">Bergabung —</p>
+      <p id="global-profile-location" class="muted">Indonesia</p>
+      <p id="global-profile-tiktok" class="muted"></p>
+      <button id="global-profile-chat" type="button" class="btn primary hidden">Chat Pribadi</button>
+      <button id="global-profile-friend" type="button" class="btn secondary hidden" style="margin-top:10px;width:100%">＋ Tambah Teman</button>
+      <p id="global-profile-friend-note" class="muted" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script type="module" src="/site-background.js"></script>
+  <script type="module" src="/member.js"></script>
+  <script type="module" src="/global-member-profile.js"></script>
+  <script type="module" src="/smooth-scroll.js"></script>
+</body>
+</html>
