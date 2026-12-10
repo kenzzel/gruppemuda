@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icons/icon-192.png" type="image/png">
-  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="icon" href="/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <title>— Grup Pemuda`友 | Komunitas</title>
   <meta name="description" content="𝗍ᥱmᥙkᥲᥒ k᥆mᥙᥒі𝗍ᥲs ძᥲᥒ grᥙ⍴ ᥕһᥲ𝗍sᥲ⍴⍴ — Grup Pemuda`友.">
   <link rel="stylesheet" href="/styles.css">
@@ -50,6 +50,67 @@
     }
     #home-members[hidden] {
       display: none !important;
+    }
+
+    /* Floating BGM Music Player */
+    .gp-bgm-widget {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 9990;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(10, 10, 14, 0.92);
+      border: 2px solid #c8ff00;
+      box-shadow: 4px 4px 0 #c8ff00;
+      color: #f8fafc;
+      font: 700 12px 'JetBrains Mono', monospace;
+      backdrop-filter: blur(8px);
+    }
+    .gp-bgm-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: #c8ff00;
+      color: #060608;
+      border: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .gp-bgm-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    .gp-bgm-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+    }
+    .gp-bgm-bars span {
+      width: 3px;
+      height: 4px;
+      background: #c8ff00;
+      transition: height 0.2s ease;
+    }
+    .gp-bgm-widget.is-playing .gp-bgm-bars span {
+      animation: gpEq 0.7s ease-in-out infinite alternate;
+    }
+    .gp-bgm-widget.is-playing .gp-bgm-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .gp-bgm-widget.is-playing .gp-bgm-bars span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes gpEq {
+      from { height: 4px; }
+      to { height: 14px; }
+    }
+    .gp-bgm-label {
+      max-width: 135px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   </style>
   <script>document.documentElement.classList.add("gp-intro-pending");</script>
@@ -172,6 +233,16 @@
     </div>
   </footer>
 
+  <!-- Pemutar Musik Melayang -->
+  <div id="gp-bgm-widget" class="gp-bgm-widget" aria-label="Pemutar musik latar">
+    <button id="gp-bgm-toggle" class="gp-bgm-btn" type="button" aria-label="Putar atau jeda musik">
+      <svg id="gp-bgm-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+    </button>
+    <div class="gp-bgm-bars" aria-hidden="true"><span></span><span></span><span></span></div>
+    <span id="gp-bgm-label" class="gp-bgm-label">BGM: TAP PLAY</span>
+    <audio id="gp-bgm-audio" src="/bgm.mp3" loop preload="metadata"></audio>
+  </div>
+
   <div id="global-member-profile" class="public-profile-modal hidden" role="dialog" aria-modal="true" aria-label="Profil member">
     <div class="public-profile-card panel global-member-card">
       <button type="button" class="public-profile-close" data-global-profile-close aria-label="Tutup">×</button>
@@ -198,6 +269,59 @@
   <script type="module">
     import { initInstallButton } from "/pwa.js";
     initInstallButton();
+
+    // Kontrol Pemutar Musik BGM
+    const widget = document.getElementById("gp-bgm-widget");
+    const audio = document.getElementById("gp-bgm-audio");
+    const btn = document.getElementById("gp-bgm-toggle");
+    const icon = document.getElementById("gp-bgm-icon");
+    const label = document.getElementById("gp-bgm-label");
+    const MUTE_KEY = "gp_bgm_muted_v1";
+
+    audio.volume = 0.45;
+
+    function syncBgmUI(playing) {
+      widget.classList.toggle("is-playing", playing);
+      label.textContent = playing ? "BGM: ON" : "BGM: OFF";
+      icon.innerHTML = playing
+        ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+        : '<polygon points="6 4 20 12 6 20 6 4"/>';
+    }
+
+    async function startBgm() {
+      if (localStorage.getItem(MUTE_KEY) === "1") return;
+      try {
+        await audio.play();
+        syncBgmUI(true);
+      } catch {
+        syncBgmUI(false);
+      }
+    }
+
+    // Otomatis nyala pada sentuhan/klik pertama pengunjung
+    const unlockOnce = () => {
+      startBgm();
+      window.removeEventListener("pointerdown", unlockOnce);
+      window.removeEventListener("keydown", unlockOnce);
+    };
+    window.addEventListener("pointerdown", unlockOnce, { once: true });
+    window.addEventListener("keydown", unlockOnce, { once: true });
+
+    btn.addEventListener("click", async e => {
+      e.stopPropagation();
+      if (audio.paused) {
+        localStorage.removeItem(MUTE_KEY);
+        await startBgm();
+      } else {
+        audio.pause();
+        localStorage.setItem(MUTE_KEY, "1");
+        syncBgmUI(false);
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      label.textContent = "NO BGM.MP3";
+    });
   </script>
 </body>
 </html>
