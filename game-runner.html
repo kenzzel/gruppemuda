@@ -4,416 +4,491 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#070812">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="/icon-192.png">
-  <title>Neon Runner 2099 | Anime Arcade</title>
+  <title>Neon Runner 2099 | — Grup Pemuda`友</title>
   <link rel="stylesheet" href="/arcade.css">
+  <style>
+    .runner-canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid var(--arc-border);
+      background: #060711;
+      touch-action: manipulation;
+    }
+    #runner-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+    .runner-controls {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 600px) {
+      .runner-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+      #btn-restart {
+        grid-column: span 2;
+      }
+    }
+  </style>
 </head>
 <body>
   <header class="arc-nav">
     <div class="arc-wrap arc-nav-inner">
       <a class="arc-brand" href="/game.html">
-        <span class="arc-brand-badge">
-          <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        </span>
+        <span class="arc-brand-badge">友</span>
         <span>Neon Runner 2099<small>CYBER PLATFORMER</small></span>
       </a>
       <nav class="arc-links">
-        <a href="/game.html">
-          <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-          Pilih Game / Karakter
-        </a>
-        <a href="/game-shooter.html">
-          <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
-          Shooter
-        </a>
-        <a href="/game-breaker.html">
-          <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-          Breaker
-        </a>
+        <a href="/game.html">← Pilih Game / Karakter</a>
+        <a href="/game-shooter.html">Shooter</a>
+        <a href="/game-breaker.html">Breaker</a>
         <button id="sfx-btn" type="button" class="arc-btn"></button>
       </nav>
     </div>
   </header>
 
-  <main class="arc-wrap arc-stage-wrap">
-    <div class="arc-stage-top">
-      <div class="arc-active-hero-chip">
-        <canvas id="hud-char-canvas" width="48" height="48" style="border-radius:12px;background:#0f172a"></canvas>
+  <main class="arc-wrap" style="padding:20px 0 60px">
+    <!-- Info Karakter Aktif -->
+    <div class="arc-panel" style="padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:12px">
+        <canvas id="active-char-badge" width="54" height="54" style="border-radius:12px;background:#070812;border:1px solid rgba(255,255,255,0.14)"></canvas>
         <div>
-          <strong id="hud-char-name" style="display:block">Elaina</strong>
-          <small id="hud-char-skill" class="arc-muted">Skill aktif</small>
+          <strong id="char-name-display" style="display:block;font-size:15px">Elaina (Ashen Witch)</strong>
+          <small id="char-skill-display" class="arc-muted">Ashen Blessing: +15% Skor Akhir di semua game.</small>
         </div>
-        <a href="/game.html" class="arc-btn" style="padding:6px 10px;font-size:12px">Ganti</a>
       </div>
-      <div class="arc-hud-bar" id="runner-hud">JARAK: 0m · ORB: 0 · SPEED: 1.0x</div>
+      <a href="/game.html" class="arc-btn">Ganti</a>
     </div>
 
-    <div class="arc-panel">
-      <div class="arc-canvas-box">
-        <canvas id="runner-canvas" class="arc-canvas wide" width="720" height="340"></canvas>
-        <div class="arc-controls-row" style="max-width:720px">
-          <button id="runner-start" type="button" class="arc-btn arc-btn-primary">
-            Mulai Lari
-            <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-          </button>
-          <button id="runner-jump" type="button" class="arc-btn">
-            <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
-            Lompat (2x)
-          </button>
-          <button id="runner-duck" type="button" class="arc-btn">
-            <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            Slam / Menunduk
-          </button>
-        </div>
+    <!-- HUD Jarak, Orb & Speed -->
+    <div class="arc-panel" style="padding:10px 14px;margin-bottom:14px;display:flex;gap:16px;flex-wrap:wrap;font:700 13px 'JetBrains Mono',monospace">
+      <span>JARAK: <strong id="hud-dist" style="color:#38bdf8">0m</strong></span>
+      <span>ORB: <strong id="hud-orb" style="color:#a3e635">0</strong></span>
+      <span>SPEED: <strong id="hud-speed" style="color:#c084fc">1.0x</strong></span>
+    </div>
+
+    <!-- Arena Canvas -->
+    <div class="arc-panel" style="padding:14px">
+      <div class="runner-canvas-wrap" id="canvas-tap-area">
+        <canvas id="runner-canvas" width="760" height="420"></canvas>
       </div>
 
-      <div class="arc-reward-banner">
-        <div>
-          <strong id="reward-title">Capai jarak 600m untuk membuka klaim +20 Poin &amp; +35 Saldo!</strong>
-          <p id="reward-status" class="arc-status" aria-live="polite"></p>
-        </div>
-        <button id="claim-btn" type="button" class="arc-btn arc-btn-lime" disabled>
-          <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-          Klaim Reward
+      <div class="runner-controls">
+        <button id="btn-restart" type="button" class="arc-btn arc-btn-primary">Mulai / Ulangi Lari</button>
+        <button id="btn-jump" type="button" class="arc-btn">^ Lompat (2x)</button>
+        <button id="btn-slam" type="button" class="arc-btn">v Slam / Menunduk</button>
+      </div>
+
+      <!-- Kotak Klaim Reward Unlimited -->
+      <div style="margin-top:16px;padding:16px;border-radius:14px;border:1px solid rgba(163,230,53,0.35);background:rgba(163,230,53,0.08)">
+        <p id="reward-hint" style="margin:0 0 12px;font-weight:700;color:#d9f99d">
+          Selesaikan lari (minimal 10m) untuk klaim +20 Poin &amp; +35 Saldo tanpa limit!
+        </p>
+        <button id="btn-claim-reward" type="button" class="arc-btn arc-btn-lime" disabled>
+          Klaim Reward (+20 Poin &amp; +35 Saldo)
         </button>
+        <p id="claim-status" class="arc-status" style="margin:8px 0 0" aria-live="polite"></p>
       </div>
     </div>
   </main>
 
   <script type="module">
-    import "./pwa.js";
     import {
-      svgIcon,
       getActiveCharacter,
       drawAnimeCharacter,
-      getArcadeAccountState,
       claimArcadeReward,
+      svgIcon,
       isSfxEnabled,
       toggleSfx,
       SFX
-    } from "./arcade-core.js?v=4";
+    } from "./arcade-core.js?v=6";
 
     const $ = s => document.querySelector(s);
+    const canvas = $("#runner-canvas");
+    const ctx = canvas.getContext("2d");
+
+    // Muat Karakter Aktif dengan Nilai Default Aman
     const activeChar = getActiveCharacter();
+    const skill = activeChar.skill || { scoreMult: 1, speedMult: 1, shieldBonus: 0 };
+    $("#char-name-display").textContent = `${activeChar.name} (${activeChar.title || "Hero"})`;
+    $("#char-skill-display").textContent = activeChar.skillText || "";
 
-    $("#hud-char-name").textContent = `${activeChar.name} (${activeChar.title})`;
-    $("#hud-char-skill").textContent = activeChar.skillText;
-    const hudCv = $("#hud-char-canvas");
-    drawAnimeCharacter(hudCv.getContext("2d"), activeChar, 24, 29, { scale: 0.85 });
+    const badgeCanvas = $("#active-char-badge");
+    drawAnimeCharacter(badgeCanvas.getContext("2d"), activeChar, 27, 32, { scale: 0.95 });
 
-    function renderSfxBtn(enabled) {
-      $("#sfx-btn").innerHTML = enabled
-        ? `${svgIcon("volumeOn")} SFX: ON`
-        : `${svgIcon("volumeOff")} SFX: OFF`;
+    // Tombol SFX
+    function renderSfx(on) {
+      $("#sfx-btn").innerHTML = on ? `${svgIcon("volumeOn")} SFX: ON` : `${svgIcon("volumeOff")} SFX: OFF`;
     }
-    renderSfxBtn(isSfxEnabled());
-    $("#sfx-btn").addEventListener("click", () => {
-      renderSfxBtn(toggleSfx());
-    });
+    renderSfx(isSfxEnabled());
+    $("#sfx-btn").addEventListener("click", () => renderSfx(toggleSfx()));
 
-    let account = { user: null, claimsUsed: 0 };
-    let unlockedScore = 0;
+    // State Permainan (Semua angka dipastikan valid / tidak pernah NaN)
+    const GROUND_Y = 345;
+    const GRAVITY = 1850;
+    const JUMP_VEL = -690;
 
-    function refreshRewardUI() {
-      const btn = $("#claim-btn");
-      const left = Math.max(0, 3 - account.claimsUsed);
-      if (unlockedScore < 600) {
-        btn.disabled = true;
+    let state = "ready"; // ready | playing | gameover
+    let distance = 0;
+    let orbs = 0;
+    let speedMult = 1.0;
+    let rewardClaimedThisRun = false;
+    let lastTimestamp = 0;
+    let animTime = 0;
+
+    const player = {
+      x: 120,
+      y: GROUND_Y,
+      vy: 0,
+      jumpsLeft: 2,
+      ducking: false,
+      shield: Number(skill.shieldBonus) || 0
+    };
+
+    let obstacles = [];
+    let collectibles = [];
+    let spawnTimer = 0;
+    let orbTimer = 0;
+
+    // Latar Gedung Cyberpunk Statis
+    const buildings = Array.from({ length: 14 }, (_, i) => ({
+      x: i * 65,
+      w: 44 + (i % 3) * 14,
+      h: 90 + ((i * 37) % 130)
+    }));
+
+    function resetGame() {
+      state = "playing";
+      distance = 0;
+      orbs = 0;
+      speedMult = 1.0;
+      rewardClaimedThisRun = false;
+      lastTimestamp = performance.now();
+      spawnTimer = 0.8;
+      orbTimer = 0.5;
+
+      player.x = 120;
+      player.y = GROUND_Y;
+      player.vy = 0;
+      player.jumpsLeft = 2;
+      player.ducking = false;
+      player.shield = Number(skill.shieldBonus) || 0;
+
+      obstacles = [];
+      collectibles = [];
+
+      $("#btn-claim-reward").disabled = true;
+      $("#claim-status").textContent = "";
+      $("#reward-hint").textContent = "Selesaikan lari (minimal 10m) untuk klaim +20 Poin & +35 Saldo tanpa limit!";
+      updateHud();
+    }
+
+    function updateHud() {
+      const safeDist = Math.max(0, Math.floor(Number.isFinite(distance) ? distance : 0));
+      const safeOrbs = Math.max(0, Math.floor(Number.isFinite(orbs) ? orbs : 0));
+      const safeSpeed = Number.isFinite(speedMult) ? speedMult.toFixed(1) : "1.0";
+
+      $("#hud-dist").textContent = `${safeDist}m`;
+      $("#hud-orb").textContent = `${safeOrbs}`;
+      $("#hud-speed").textContent = `${safeSpeed}x`;
+    }
+
+    function doJump() {
+      if (state !== "playing") {
+        resetGame();
         return;
       }
-      $("#reward-title").textContent = `Target Tercapai! Jarak ${unlockedScore}m (Sisa klaim hari ini: ${left}/3)`;
-      btn.disabled = !account.user || left <= 0;
-      if (!account.user) {
-        $("#reward-status").textContent = "Login di Dashboard Member dulu untuk mengklaim reward.";
-      } else if (left <= 0) {
-        $("#reward-status").textContent = "Batas klaim harian (3x) sudah habis.";
+      if (player.jumpsLeft > 0) {
+        player.vy = JUMP_VEL;
+        player.jumpsLeft -= 1;
+        player.ducking = false;
+        SFX.jump();
       }
     }
 
-    $("#claim-btn").addEventListener("click", async () => {
-      const btn = $("#claim-btn");
+    function doSlamOrDuck(active) {
+      if (state !== "playing") return;
+      if (active) {
+        player.ducking = true;
+        if (player.y < GROUND_Y) {
+          player.vy = 820; // Fast Slam ke bawah
+        }
+      } else {
+        player.ducking = false;
+      }
+    }
+
+    $("#btn-restart").addEventListener("click", resetGame);
+    $("#btn-jump").addEventListener("click", doJump);
+    $("#btn-slam").addEventListener("pointerdown", () => doSlamOrDuck(true));
+    $("#btn-slam").addEventListener("pointerup", () => doSlamOrDuck(false));
+    $("#btn-slam").addEventListener("pointerleave", () => doSlamOrDuck(false));
+    $("#canvas-tap-area").addEventListener("pointerdown", e => {
+      if (e.target.tagName !== "BUTTON") doJump();
+    });
+
+    window.addEventListener("keydown", e => {
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        e.preventDefault();
+        doJump();
+      } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+        e.preventDefault();
+        doSlamOrDuck(true);
+      }
+    });
+
+    window.addEventListener("keyup", e => {
+      if (e.code === "ArrowDown" || e.code === "KeyS") {
+        doSlamOrDuck(false);
+      }
+    });
+
+    // Tombol Klaim Reward (Unlimited)
+    $("#btn-claim-reward").addEventListener("click", async () => {
+      if (rewardClaimedThisRun) return;
+      const btn = $("#btn-claim-reward");
       btn.disabled = true;
-      $("#reward-status").textContent = "Mengirim reward…";
-      try {
-        const res = await claimArcadeReward("runner", unlockedScore);
-        account.claimsUsed += 1;
-        unlockedScore = 0;
-        $("#reward-status").textContent = `Berhasil! +${res.points_added} Poin & +${res.saldo_added} Saldo masuk ke akunmu.`;
-        refreshRewardUI();
-      } catch (err) {
-        $("#reward-status").textContent = err.message;
+      $("#claim-status").textContent = "Mengirim reward ke akunmu…";
+
+      const finalScore = Math.floor((distance + orbs * 15) * (Number(skill.scoreMult) || 1));
+      const res = await claimArcadeReward("neon-runner", finalScore);
+
+      $("#claim-status").textContent = res.message;
+      if (res.ok) {
+        rewardClaimedThisRun = true;
+      } else {
         btn.disabled = false;
       }
     });
 
-    getArcadeAccountState().then(st => {
-      account = st;
-      refreshRewardUI();
-    });
-
-    const canvas = $("#runner-canvas");
-    const ctx = canvas.getContext("2d");
-    const hud = $("#runner-hud");
-    const startBtn = $("#runner-start");
-    const W = canvas.width;
-    const H = canvas.height;
-    const GROUND_Y = H - 54;
-
-    let running = false;
-    let elapsed = 0;
-    let distance = 0;
-    let orbsCollected = 0;
-    let speed = 340;
-    let spawnTimer = 0;
-    let shake = 0;
-
-    let runner = { x: 96, y: GROUND_Y - 46, w: 32, h: 46, vy: 0, jumps: 0, ducking: false };
-    let obstacles = [];
-    let orbs = [];
-    let particles = [];
-    const buildings = Array.from({ length: 14 }, (_, i) => ({
-      x: i * 65,
-      w: 44 + (i % 3) * 14,
-      h: 70 + ((i * 37) % 120)
-    }));
-
-    function doJump() {
-      if (!running) {
-        startRunner();
-        return;
-      }
-      if (runner.jumps < 2) {
-        runner.vy = (runner.jumps === 0 ? -560 : -490) * activeChar.jumpMult;
-        runner.jumps += 1;
-        runner.ducking = false;
-        SFX.jump();
-        for (let i = 0; i < 10; i++) {
-          particles.push({
-            x: runner.x + 16,
-            y: runner.y + runner.h,
-            vx: -80 - Math.random() * 120,
-            vy: (Math.random() - 0.5) * 120,
-            life: 0.35,
-            color: runner.jumps === 2 ? "#a3e635" : activeChar.accentColor
-          });
-        }
-      }
+    function spawnObstacle() {
+      const isFlyingDrone = Math.random() < 0.35 && distance > 40;
+      obstacles.push({
+        x: canvas.width + 40,
+        y: isFlyingDrone ? GROUND_Y - 56 : GROUND_Y - 34,
+        w: isFlyingDrone ? 42 : 30,
+        h: isFlyingDrone ? 24 : 34,
+        flying: isFlyingDrone
+      });
     }
 
-    function doDuck(active) {
-      if (!running) return;
-      runner.ducking = active;
-      if (active && runner.y + runner.h < GROUND_Y) {
-        runner.vy = 680;
-      }
+    function spawnOrb() {
+      const heights = [GROUND_Y - 26, GROUND_Y - 78, GROUND_Y - 125];
+      collectibles.push({
+        x: canvas.width + 30,
+        y: heights[Math.floor(Math.random() * heights.length)],
+        r: 9
+      });
     }
 
-    function startRunner() {
-      distance = 0;
-      orbsCollected = 0;
-      speed = 350;
-      spawnTimer = 0.8;
-      shake = 0;
-      runner = { x: 96, y: GROUND_Y - 46, w: 32, h: 46, vy: 0, jumps: 0, ducking: false };
-      obstacles = [];
-      orbs = [];
-      particles = [];
-      running = true;
-      startBtn.textContent = "Ulangi Lari";
-      SFX.powerup();
+    function finishRun() {
+      state = "gameover";
+      SFX.hit();
+      const safeDist = Math.floor(distance);
+      if (safeDist >= 10) {
+        $("#btn-claim-reward").disabled = false;
+        $("#reward-hint").textContent = `Lari selesai (${safeDist}m)! Klik tombol di bawah untuk klaim +20 Poin & +35 Saldo!`;
+      } else {
+        $("#reward-hint").textContent = `Jarak baru ${safeDist}m. Lari minimal 10m untuk klaim reward!`;
+      }
     }
-
-    startBtn.addEventListener("click", startRunner);
-    $("#runner-jump").addEventListener("click", doJump);
-    $("#runner-duck").addEventListener("pointerdown", () => doDuck(true));
-    $("#runner-duck").addEventListener("pointerup", () => doDuck(false));
-    canvas.addEventListener("pointerdown", doJump);
-
-    window.addEventListener("keydown", e => {
-      if (e.key === " " || e.key === "ArrowUp" || e.key.toLowerCase() === "w") {
-        e.preventDefault();
-        doJump();
-      }
-      if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") {
-        e.preventDefault();
-        doDuck(true);
-      }
-    });
-    window.addEventListener("keyup", e => {
-      if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") doDuck(false);
-    });
 
     function update(dt) {
-      elapsed += dt;
-      if (!running) return;
-      if (shake > 0) shake = Math.max(0, shake - 40 * dt);
+      animTime += dt;
+      if (state !== "playing") return;
 
-      speed = Math.min(760, speed + 11 * dt);
-      distance += ((speed * dt) / 14) * activeChar.scoreMult;
+      const charSpeedBonus = Number(skill.speedMult) || 1;
+      speedMult = Math.min(2.6, 1 + distance / 450);
+      const pxPerSec = 340 * speedMult * charSpeedBonus;
 
-      buildings.forEach(b => {
-        b.x -= speed * 0.25 * dt;
-        if (b.x + b.w < 0) b.x = W + 20;
-      });
+      distance += (pxPerSec * dt) / 14;
 
-      const targetH = runner.ducking && runner.y + runner.h >= GROUND_Y - 2 ? 26 : 46;
-      if (runner.h !== targetH) {
-        runner.y += runner.h - targetH;
-        runner.h = targetH;
+      // Fisika Lompat & Gravitasi
+      player.vy += GRAVITY * dt;
+      player.y += player.vy * dt;
+      if (player.y >= GROUND_Y) {
+        player.y = GROUND_Y;
+        player.vy = 0;
+        player.jumpsLeft = 2;
       }
 
-      runner.vy += 1580 * dt;
-      runner.y += runner.vy * dt;
-      if (runner.y + runner.h >= GROUND_Y) {
-        runner.y = GROUND_Y - runner.h;
-        runner.vy = 0;
-        runner.jumps = 0;
-      }
-
+      // Spawn Rintangan & Orb
       spawnTimer -= dt;
       if (spawnTimer <= 0) {
-        const r = Math.random();
-        if (r < 0.35) {
-          obstacles.push({ x: W + 30, y: GROUND_Y - 68, w: 38, h: 24, type: "drone" });
-        } else if (r < 0.7) {
-          obstacles.push({ x: W + 30, y: GROUND_Y - 36, w: 28, h: 36, type: "spike" });
-        } else {
-          obstacles.push({ x: W + 30, y: GROUND_Y - 58, w: 26, h: 58, type: "wall" });
-        }
-
-        for (let i = 0; i < 3; i++) {
-          orbs.push({ x: W + 45 + i * 34, y: GROUND_Y - 95 - (i % 2) * 24, r: 8 });
-        }
-        spawnTimer = Math.max(0.68, 1.45 - speed / 750);
+        spawnObstacle();
+        spawnTimer = Math.max(0.75, 1.65 - speedMult * 0.35 + Math.random() * 0.45);
       }
 
-      obstacles.forEach(o => { o.x -= speed * dt; });
-      obstacles = obstacles.filter(o => o.x + o.w > -30);
+      orbTimer -= dt;
+      if (orbTimer <= 0) {
+        spawnOrb();
+        orbTimer = 0.65 + Math.random() * 0.5;
+      }
 
-      orbs.forEach(o => {
-        o.x -= speed * dt;
-        if (activeChar.orbMagnet > 0) {
-          const dist = Math.hypot(runner.x + 16 - o.x, runner.y + 20 - o.y);
-          if (dist < activeChar.orbMagnet + 60) {
-            o.x += (runner.x + 16 - o.x) * 7 * dt;
-            o.y += (runner.y + 20 - o.y) * 7 * dt;
+      // Gerakkan Gedung Latar
+      for (const b of buildings) {
+        b.x -= pxPerSec * 0.25 * dt;
+        if (b.x + b.w < 0) b.x = canvas.width + 10;
+      }
+
+      // Hitbox Pemain
+      const pH = player.ducking ? 24 : 44;
+      const pBox = {
+        x: player.x - 12,
+        y: player.y - pH,
+        w: 24,
+        h: pH
+      };
+
+      // Update Rintangan
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const ob = obstacles[i];
+        ob.x -= pxPerSec * dt;
+
+        if (
+          pBox.x < ob.x + ob.w &&
+          pBox.x + pBox.w > ob.x &&
+          pBox.y < ob.y + ob.h &&
+          pBox.y + pBox.h > ob.y
+        ) {
+          if (player.shield > 0) {
+            player.shield -= 1;
+            obstacles.splice(i, 1);
+            SFX.bounce();
+            continue;
+          } else {
+            finishRun();
+            break;
           }
         }
-      });
 
-      for (let i = orbs.length - 1; i >= 0; i--) {
-        const o = orbs[i];
-        if (
-          o.x + o.r > runner.x &&
-          o.x - o.r < runner.x + runner.w &&
-          o.y + o.r > runner.y &&
-          o.y - o.r < runner.y + runner.h
-        ) {
-          orbsCollected += 1;
-          distance += 12;
-          SFX.orb();
-          orbs.splice(i, 1);
-        }
-      }
-      orbs = orbs.filter(o => o.x > -20);
-
-      const pad = 6;
-      for (const o of obstacles) {
-        if (
-          runner.x + runner.w - pad > o.x + pad &&
-          runner.x + pad < o.x + o.w - pad &&
-          runner.y + runner.h - pad > o.y + pad &&
-          runner.y + pad < o.y + o.h - pad
-        ) {
-          running = false;
-          shake = 16;
-          SFX.gameover();
-          const finalScore = Math.floor(distance);
-          if (finalScore >= 600) {
-            unlockedScore = Math.max(unlockedScore, finalScore);
-            refreshRewardUI();
-          }
-          break;
-        }
+        if (ob.x + ob.w < -40) obstacles.splice(i, 1);
       }
 
-      particles.forEach(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; });
-      particles = particles.filter(pt => pt.life > 0);
+      // Update Energy Orb
+      for (let i = collectibles.length - 1; i >= 0; i--) {
+        const orb = collectibles[i];
+        orb.x -= pxPerSec * dt;
 
-      hud.textContent = `JARAK: ${Math.floor(distance)}m · ORB: ${orbsCollected} · SPEED: ${(speed / 350).toFixed(1)}x`;
+        const dx = player.x - orb.x;
+        const dy = (player.y - 22) - orb.y;
+        if (Math.hypot(dx, dy) < 28) {
+          orbs += 1;
+          distance += 3;
+          SFX.powerup();
+          collectibles.splice(i, 1);
+          continue;
+        }
+
+        if (orb.x < -30) collectibles.splice(i, 1);
+      }
+
+      updateHud();
     }
 
-    function draw() {
-      ctx.save();
-      if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      ctx.fillStyle = "#05060e";
-      ctx.fillRect(0, 0, W, H);
+      // Langit Cyberpunk
+      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      grad.addColorStop(0, "#070917");
+      grad.addColorStop(1, "#111633");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      buildings.forEach(b => {
-        ctx.fillStyle = "#0f172a";
+      // Siluet Gedung
+      ctx.fillStyle = "#161d3a";
+      for (const b of buildings) {
         ctx.fillRect(b.x, GROUND_Y - b.h, b.w, b.h);
-        ctx.strokeStyle = "rgba(168, 85, 247, 0.25)";
-        ctx.strokeRect(b.x, GROUND_Y - b.h, b.w, b.h);
-      });
-
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-      ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(0, GROUND_Y, W, 3);
-
-      orbs.forEach(o => {
-        ctx.fillStyle = "#a3e635";
-        ctx.beginPath();
-        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      obstacles.forEach(o => {
-        ctx.fillStyle = o.type === "drone" ? "#a855f7" : "#fb7185";
-        ctx.beginPath();
-        ctx.roundRect(o.x, o.y, o.w, o.h, 6);
-        ctx.fill();
-      });
-
-      drawAnimeCharacter(ctx, activeChar, runner.x + 16, runner.y + runner.h - 23, {
-        scale: 1.08,
-        time: elapsed,
-        running: running && runner.jumps === 0,
-        ducking: runner.ducking
-      });
-
-      particles.forEach(pt => {
-        ctx.fillStyle = pt.color;
-        ctx.fillRect(pt.x, pt.y, 4, 4);
-      });
-
-      if (!running) {
-        ctx.fillStyle = "rgba(5, 6, 14, 0.8)";
-        ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = "#a3e635";
-        ctx.font = "800 26px 'Outfit', sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(distance > 0 ? `TERTABRAK DI ${Math.floor(distance)}M` : `${activeChar.name.toUpperCase()} RUN`, W / 2, H / 2 - 16);
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 13px 'JetBrains Mono', monospace";
-        ctx.fillText("TAP LAYAR ATAU TEKAN SPASI UNTUK LOMPAT (TARGET: 600M)", W / 2, H / 2 + 16);
       }
-      ctx.restore();
+
+      // Garis Lintasan Neon
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y + 2);
+      ctx.lineTo(canvas.width, GROUND_Y + 2);
+      ctx.stroke();
+
+      // Gambar Orb Hijau Lime
+      for (const orb of collectibles) {
+        ctx.fillStyle = "#a3e635";
+        ctx.beginPath();
+        ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Gambar Rintangan
+      for (const ob of obstacles) {
+        ctx.fillStyle = ob.flying ? "#a855f7" : "#fb7185";
+        ctx.beginPath();
+        ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 6);
+        ctx.fill();
+      }
+
+      // Gambar Karakter Anime Chibi Pemain
+      const charScale = player.ducking ? 0.85 : 1.25;
+      const charOffsetY = player.ducking ? -14 : -24;
+      drawAnimeCharacter(ctx, activeChar, player.x, player.y + charOffsetY, {
+        scale: charScale,
+        time: animTime,
+        running: state === "playing" && player.y >= GROUND_Y
+      });
+
+      // Shield Aura Jika Ada
+      if (player.shield > 0) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y - 24, 28, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Overlay Ready / Game Over
+      if (state === "ready" || state === "gameover") {
+        ctx.fillStyle = "rgba(6, 7, 17, 0.72)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 26px 'Plus Jakarta Sans', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          state === "ready" ? "NEON RUNNER 2099" : `LARI SELESAI — ${Math.floor(distance)}m`,
+          canvas.width / 2,
+          canvas.height / 2 - 14
+        );
+
+        ctx.fillStyle = "#a3e635";
+        ctx.font = "700 14px 'JetBrains Mono', monospace";
+        ctx.fillText(
+          "Ketuk layar atau tekan 'Mulai / Ulangi Lari'",
+          canvas.width / 2,
+          canvas.height / 2 + 18
+        );
+      }
     }
 
-    let last = performance.now();
     function loop(now) {
-      const dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
+      if (!lastTimestamp) lastTimestamp = now;
+      const rawDt = (now - lastTimestamp) / 1000;
+      lastTimestamp = now;
+
+      // Pengaman Anti-NaN & Anti-Lag Spike
+      const dt = Number.isFinite(rawDt) ? Math.min(0.05, Math.max(0, rawDt)) : 0.016;
+
       update(dt);
-      draw();
+      render();
       requestAnimationFrame(loop);
     }
+
+    updateHud();
     requestAnimationFrame(loop);
   </script>
 </body>
