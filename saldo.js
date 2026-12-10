@@ -13,7 +13,7 @@ const say = (id, s) => { const e = $(id); if (e) e.textContent = s || ""; };
 
 let me = null, owner = false, profiles = [];
 
-// Daftar 7 Border Anime Resmi yang Diizinkan
+// Daftar 7 Border Anime Resmi
 const ALLOWED_BORDERS = [
   { re: /^border\s*alya$/i, file: "frame-border-alya.png" },
   { re: /^border\s*mahiru$/i, file: "frame-border-mahiru.png" },
@@ -66,11 +66,9 @@ async function init() {
   const { data: profile } = await db.from("staff_profiles").select("display_name,role").eq("user_id", me.id).maybeSingle();
   owner = String(profile?.role || "").toLowerCase() === "owner";
   if (owner) {
-    $("#owner-panel")?.classList.remove("hidden");
     $("#owner-link")?.classList.remove("hidden");
   }
   await Promise.all([loadMine(), loadShop(), loadMissions(), loadProfiles(), loadGifts()]);
-  if (owner) await loadOwner();
 }
 
 async function loadMine() {
@@ -80,48 +78,51 @@ async function loadMine() {
   ]);
 
   if (error) {
-    say("#wallet-status", "Gagal membaca saldo. Jalankan saldo-migration.sql dan saldo-ecosystem-migration.sql di Supabase.");
-    $("#my-balance").textContent = "—";
+    say("#wallet-status", "Gagal membaca saldo: " + error.message);
+    if ($("#my-balance")) $("#my-balance").textContent = "—";
     return;
   }
 
-  $("#my-balance").textContent = fmtSaldo(w?.balance || 0);
+  if ($("#my-balance")) $("#my-balance").textContent = fmtSaldo(w?.balance || 0);
   const { data: tx, error: te } = await db.from("wallet_transactions").select("amount,balance_after,note,created_at").eq("user_id", me.id).order("created_at", { ascending: false }).limit(50);
 
-  $("#my-transactions").innerHTML = te
-    ? '<tr><td colspan="4">Gagal memuat riwayat.</td></tr>'
-    : tx?.length
-      ? tx.map(t => `<tr><td>${esc(new Date(t.created_at).toLocaleString("id-ID"))}</td><td class="${t.amount > 0 ? "wallet-positive" : "wallet-negative"}">${t.amount > 0 ? "+" : ""}${esc(fmtSaldo(t.amount))}</td><td>${esc(fmtSaldo(t.balance_after))}</td><td>${esc(t.note || "—")}</td></tr>`).join("")
-      : '<tr><td colspan="4">Belum ada transaksi.</td></tr>';
+  if ($("#my-transactions")) {
+    $("#my-transactions").innerHTML = te
+      ? '<tr><td colspan="4">Gagal memuat riwayat.</td></tr>'
+      : tx?.length
+        ? tx.map(t => `<tr><td>${esc(new Date(t.created_at).toLocaleString("id-ID"))}</td><td class="${t.amount > 0 ? "wallet-positive" : "wallet-negative"}">${t.amount > 0 ? "+" : ""}${esc(fmtSaldo(t.amount))}</td><td>${esc(fmtSaldo(t.balance_after))}</td><td>${esc(t.note || "—")}</td></tr>`).join("")
+        : '<tr><td colspan="4">Belum ada transaksi.</td></tr>';
+  }
 
   const points = Math.max(0, Number(profile?.points) || 0);
   const lv = levelFor(points);
-  $("#my-points").textContent = fmt(points);
-  $("#level-name").textContent = `Level ${lv.level}`;
-  $("#level-progress").style.width = lv.percent + "%";
-  $("#level-caption").textContent = `${lv.remaining} poin lagi menuju Level ${lv.next} · 100 poin per level`;
+  if ($("#my-points")) $("#my-points").textContent = fmt(points);
+  if ($("#level-name")) $("#level-name").textContent = `Level ${lv.level}`;
+  if ($("#level-progress")) $("#level-progress").style.width = lv.percent + "%";
+  if ($("#level-caption")) $("#level-caption").textContent = `${lv.remaining} poin lagi menuju Level ${lv.next} · 100 poin per level`;
 
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const already = !!(await db.from("member_point_daily_claims").select("claim_date").eq("user_id", me.id).eq("claim_date", today).maybeSingle()).data;
-  $("#daily-btn").disabled = already;
-  $("#daily-btn").textContent = already ? "✓ Bonus harian sudah diklaim" : "🎁 Klaim bonus harian +20";
+  const dailyBtn = $("#daily-btn");
+  if (dailyBtn) {
+    dailyBtn.disabled = already;
+    dailyBtn.textContent = already ? "✓ Bonus harian sudah diklaim" : "Klaim bonus harian +20";
+  }
 }
 
 async function loadShop() {
   const { data, error } = await db.from("wallet_shop_items").select("*").eq("is_active", true).order("price");
-  // Filter hanya 7 Border Anime yang diizinkan
   const borderItems = (data || []).filter(i => Boolean(getAllowedBorderArt(i)));
 
   const card = i => `<article class="wallet-card"><div class="wallet-icon">${cosmeticPreview(i)}</div><h3>${esc(i.name)}</h3><p class="muted">${esc(i.description)}</p><p><strong>${esc(fmtSaldo(i.price))}</strong></p><button class="btn primary buy-item" data-id="${esc(i.id)}">Beli untuk koleksi</button></article>`;
 
-  $("#shop-items").innerHTML = error
-    ? '<p class="muted">Toko belum tersedia. Jalankan saldo-ecosystem-migration.sql.</p>'
-    : borderItems.length
-      ? borderItems.map(card).join("")
-      : '<p class="muted">Belum ada border anime aktif.</p>';
-
-  const otherEl = $("#other-shop-items");
-  if (otherEl) otherEl.innerHTML = "";
+  if ($("#shop-items")) {
+    $("#shop-items").innerHTML = error
+      ? '<p class="muted">Gagal memuat toko: ' + esc(error.message) + '</p>'
+      : borderItems.length
+        ? borderItems.map(card).join("")
+        : '<p class="muted">Belum ada border anime aktif.</p>';
+  }
 
   document.querySelectorAll(".buy-item").forEach(b => b.addEventListener("click", async () => {
     b.disabled = true;
@@ -147,14 +148,18 @@ async function loadMissions() {
   })();
   const key = m => m.cadence === "daily" ? day : m.cadence === "weekly" ? week : "once";
 
-  $("#mission-list").innerHTML = error
-    ? '<p class="muted">Gagal memuat misi.</p>'
-    : missions?.length
-      ? missions.map(m => {
-          const done = (claims || []).some(c => c.mission_id === m.id && c.period_key === key(m));
-          return `<article class="wallet-card"><div class="wallet-icon">🎯</div><h3>${esc(m.title)}</h3><p class="muted">${esc(m.description)}</p><p><strong>+${esc(fmt(m.reward))}</strong> <span class="mini">· ${esc(m.cadence === "daily" ? "Harian" : m.cadence === "weekly" ? "Mingguan" : "Sekali")}</span></p><button class="btn ${done ? "secondary" : "primary"} claim-mission" data-id="${esc(m.id)}" ${done ? "disabled" : ""}>${done ? "Sudah diklaim" : "Klaim reward"}</button></article>`;
-        }).join("")
-      : '<p class="muted">Belum ada misi aktif.</p>';
+  const targetIcon = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`;
+
+  if ($("#mission-list")) {
+    $("#mission-list").innerHTML = error
+      ? '<p class="muted">Gagal memuat misi.</p>'
+      : missions?.length
+        ? missions.map(m => {
+            const done = (claims || []).some(c => c.mission_id === m.id && c.period_key === key(m));
+            return `<article class="wallet-card"><div class="wallet-icon">${targetIcon}</div><h3>${esc(m.title)}</h3><p class="muted">${esc(m.description)}</p><p><strong>+${esc(fmt(m.reward))}</strong> <span class="mini">· ${esc(m.cadence === "daily" ? "Harian" : m.cadence === "weekly" ? "Mingguan" : "Sekali")}</span></p><button class="btn ${done ? "secondary" : "primary"} claim-mission" data-id="${esc(m.id)}" ${done ? "disabled" : ""}>${done ? "Sudah diklaim" : "Klaim reward"}</button></article>`;
+          }).join("")
+        : '<p class="muted">Belum ada misi aktif.</p>';
+  }
 
   document.querySelectorAll(".claim-mission").forEach(b => b.addEventListener("click", async () => {
     b.disabled = true;
@@ -167,11 +172,14 @@ async function loadMissions() {
 async function loadProfiles() {
   const { data } = await db.rpc("wallet_list_members");
   profiles = (data || []).map(p => ({ ...p, role: "member" }));
-  $("#gift-member").innerHTML = '<option value="">Pilih member…</option>' + profiles.filter(p => p.user_id !== me.id).map(p => `<option value="${esc(p.user_id)}">${esc(p.display_name || "Member")}</option>`).join("");
+  if ($("#gift-member")) {
+    $("#gift-member").innerHTML = '<option value="">Pilih member…</option>' + profiles.filter(p => p.user_id !== me.id).map(p => `<option value="${esc(p.user_id)}">${esc(p.display_name || "Member")}</option>`).join("");
+  }
 }
 
 async function loadGifts() {
   const { data, error } = await db.from("wallet_gifts").select("sender_id,receiver_id,amount,note,created_at").order("created_at", { ascending: false }).limit(20);
+  if (!$("#gift-history")) return;
   if (error) {
     $("#gift-history").innerHTML = '<tr><td colspan="5">Riwayat hadiah belum tersedia.</td></tr>';
     return;
@@ -182,33 +190,7 @@ async function loadGifts() {
     : '<tr><td colspan="5">Belum ada hadiah.</td></tr>';
 }
 
-async function loadOwner() {
-  const [{ data: wallets, error: walletError }, { data: earned, error: earnedError }] = await Promise.all([
-    db.from("member_wallets").select("user_id,balance"),
-    db.rpc("owner_list_member_points")
-  ]);
-
-  if (walletError) {
-    $("#all-wallets").innerHTML = '<tr><td colspan="5">Pastikan migrasi saldo sudah dijalankan: ' + esc(walletError.message) + "</td></tr>";
-    return;
-  }
-  if (earnedError) {
-    $("#all-wallets").innerHTML = '<tr><td colspan="5">Poin terkumpul belum dapat dibaca. Jalankan owner-collected-points-migration.sql di Supabase SQL Editor. Detail: ' + esc(earnedError.message) + "</td></tr>";
-    return;
-  }
-
-  const walletMap = new Map((wallets || []).map(w => [w.user_id, w.balance]));
-  const pointsMap = new Map((earned || []).map(p => [p.user_id, p]));
-  $("#wallet-member").innerHTML = '<option value="">Pilih member…</option>' + profiles.map(p => `<option value="${esc(p.user_id)}">${esc(p.display_name || "Member")} · ${esc(p.user_id.slice(0, 8))}</option>`).join("");
-
-  const rows = [...new Map([...profiles, ...(earned || [])].map(p => [p.user_id, p])).values()];
-  $("#all-wallets").innerHTML = rows.map(p => {
-    const point = pointsMap.get(p.user_id) || p;
-    return `<tr><td>${esc(p.display_name || "Member")}</td><td>${esc(fmt(point.points || 0))}</td><td>Level ${1 + Math.floor(Math.max(0, Number(point.points) || 0) / 100)}</td><td>${esc(fmtSaldo(walletMap.get(p.user_id) || 0))}</td><td>${esc(p.user_id)}</td></tr>`;
-  }).join("") || '<tr><td colspan="5">Belum ada member.</td></tr>';
-}
-
-$("#daily-btn").addEventListener("click", async () => {
+$("#daily-btn")?.addEventListener("click", async () => {
   const b = $("#daily-btn");
   b.disabled = true;
   const { error } = await db.rpc("wallet_claim_daily");
@@ -216,7 +198,7 @@ $("#daily-btn").addEventListener("click", async () => {
   await loadMine();
 });
 
-$("#gift-form").addEventListener("submit", async e => {
+$("#gift-form")?.addEventListener("submit", async e => {
   e.preventDefault();
   const f = new FormData(e.currentTarget);
   const { error } = await db.rpc("wallet_send_gift", {
@@ -227,63 +209,6 @@ $("#gift-form").addEventListener("submit", async e => {
   say("#gift-status", error ? "Gagal mengirim hadiah: " + error.message : "Hadiah berhasil dikirim.");
   if (!error) e.currentTarget.reset();
   await Promise.all([loadMine(), loadGifts()]);
-});
-
-$("#adjust-form").addEventListener("submit", async e => {
-  e.preventDefault();
-  const f = new FormData(e.currentTarget);
-  const uid = String(f.get("user_id") || "");
-  const amount = Number(f.get("amount"));
-  const note = String(f.get("note") || "").trim();
-
-  if (!owner || !uid || !Number.isSafeInteger(amount) || amount === 0) {
-    say("#owner-status", "Pilih member dan masukkan nominal bulat selain 0.");
-    return;
-  }
-  say("#owner-status", "Menyimpan…");
-  const { error } = await db.rpc("owner_adjust_member_balance", { p_user_id: uid, p_amount: amount, p_note: note });
-  say("#owner-status", error ? "Gagal: " + error.message : "Saldo berhasil diperbarui.");
-  if (!error) {
-    e.currentTarget.reset();
-    await Promise.all([loadOwner(), loadMine()]);
-  }
-});
-
-$("#item-form").addEventListener("submit", async e => {
-  e.preventDefault();
-  if (!owner) return;
-  const f = new FormData(e.currentTarget);
-  const { error } = await db.from("wallet_shop_items").insert({
-    name: String(f.get("name")),
-    description: String(f.get("description") || ""),
-    category: "frame",
-    icon: String(f.get("icon") || "/frame-border-alya.png"),
-    price: Number(f.get("price")),
-    is_active: true
-  });
-  say("#item-status", error ? "Gagal menambah item: " + error.message : "Border anime ditambahkan.");
-  if (!error) {
-    e.currentTarget.reset();
-    await loadShop();
-  }
-});
-
-$("#mission-form").addEventListener("submit", async e => {
-  e.preventDefault();
-  if (!owner) return;
-  const f = new FormData(e.currentTarget);
-  const { error } = await db.from("wallet_missions").insert({
-    title: String(f.get("title")),
-    description: String(f.get("description") || ""),
-    reward: Number(f.get("reward")),
-    cadence: String(f.get("cadence")),
-    is_active: true
-  });
-  say("#mission-status", error ? "Gagal menambah misi: " + error.message : "Misi berhasil ditambahkan.");
-  if (!error) {
-    e.currentTarget.reset();
-    await loadMissions();
-  }
 });
 
 init().catch(e => say("#wallet-status", "Terjadi kesalahan: " + e.message));
