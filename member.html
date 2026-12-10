@@ -17,8 +17,8 @@
     <nav>
       <a href="/">Website</a>
       <a href="/saldo.html">Shop</a>
+      <a href="/chat-member.html">Chat Member</a>
       <a href="/members.html">Member</a>
-      <a href="/register.html">Daftar</a>
     </nav>
   </header>
 
@@ -38,7 +38,7 @@
       <p class="muted">Punya hak Admin/Owner? <a href="/admin.html" class="member-link">Login Admin terpisah</a>.</p>
     </section>
 
-    <!-- Tampilan Profil ala Screenshot (Banner + Avatar + Grid Menu) -->
+    <!-- Tampilan Profil Utama Member -->
     <section id="dashboard" class="hidden">
       <div class="noir-profile-shell">
         <!-- 1. Area Banner Atas -->
@@ -89,7 +89,7 @@
           </div>
         </div>
 
-        <!-- 4. Dua Kartu Sorotan (Keanggotaan & Shop) -->
+        <!-- 4. Dua Kartu Sorotan -->
         <div class="noir-highlight-grid">
           <button type="button" class="noir-highlight-card" data-open-section="sec-borders">
             <div>
@@ -108,7 +108,7 @@
           </a>
         </div>
 
-        <!-- 5. Grid Menu Kotak 3 Kolom (Seperti Dekorasi, Koleksi, Hadiah, Profil, Pengaturan, Aset) -->
+        <!-- 5. Grid Menu Kotak 3 Kolom -->
         <div class="noir-menu-grid">
           <a href="/saldo.html" class="noir-menu-tile">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -120,13 +120,14 @@
             <span>Koleksi Border</span>
           </button>
 
-          <button type="button" class="noir-menu-tile" data-open-section="chat-section">
+          <!-- Langsung Masuk ke Halaman Khusus Chat Member -->
+          <a href="/chat-member.html" class="noir-menu-tile">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <span>Chat Member</span>
-          </button>
+          </a>
 
           <button type="button" class="noir-menu-tile active-tile" data-open-section="sec-edit-media">
-            <span class="noir-tile-badge">BARU</span>
+            <span class="noir-tile-badge">CROP</span>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             <span>Foto &amp; Banner</span>
           </button>
@@ -142,17 +143,30 @@
           </button>
         </div>
 
-        <!-- 6. Panel Konten Dinamis Sesuai Kotak Menu yang Diklik -->
-        <!-- A. Pasang Foto Profil, Banner & Bio -->
+        <!-- 6. Panel Konten Dinamis -->
+        <!-- A. Pasang Foto Profil, Banner (Dengan Pemangkasan/Cropper) & Bio -->
         <section id="sec-edit-media" class="panel profile-edit-panel noir-drawer-panel">
           <h2>Pasang Foto Profil, Banner &amp; Bio</h2>
-          <p class="muted">Sesuaikan tampilan banner atas, foto profil 1:1, dan bio singkatmu.</p>
+          <p class="muted">Geser dan perbesar gambar untuk memangkas bagian yang pas untuk banner dan foto profilmu.</p>
 
-          <!-- Form Banner & Bio -->
-          <form id="banner-bio-form" class="form-grid" style="margin-bottom:22px;padding-bottom:18px;border-bottom:1.5px solid var(--line-dim)">
-            <label>Pilih Gambar Banner (Rasio Lebar)
+          <!-- Form Banner dengan Cropper Interaktif -->
+          <form id="banner-bio-form" class="form-grid" style="margin-bottom:24px;padding-bottom:20px;border-bottom:1.5px solid var(--line-dim)">
+            <label>Pilih Gambar Banner
               <input id="banner-file-input" type="file" accept="image/*">
             </label>
+
+            <!-- Area Pemangkasan Banner (Muncul Otomatis Saat Gambar Dipilih) -->
+            <div id="banner-cropper" class="avatar-cropper hidden">
+              <p class="muted">Atur area banner (rasio 3:1). Geser gambar untuk memposisikan bagian yang diinginkan.</p>
+              <div class="banner-crop-preview" id="banner-crop-box">
+                <img id="banner-crop-preview-img" alt="Pratinjau pemangkasan banner">
+              </div>
+              <label>Perbesar / perkecil banner
+                <input id="banner-zoom" type="range" min="1" max="3" step="0.05" value="1">
+              </label>
+              <p class="muted">Sentuh &amp; geser gambar di kotak pratinjau atas.</p>
+            </div>
+
             <label>Bio Singkat Profil
               <input id="member-bio-input" type="text" maxlength="90" placeholder="Contoh: elaina is my mine / Anime & MLBB Enthusiast">
             </label>
@@ -163,7 +177,7 @@
             <p id="banner-status" class="status" aria-live="polite"></p>
           </form>
 
-          <!-- Form Foto Profil (Terhubung langsung ke member.js) -->
+          <!-- Form Foto Profil (1:1 Cropper) -->
           <h3>Foto Profil (1:1)</h3>
           <form id="avatar-form" class="form-grid">
             <label>Pilih foto profil<input id="avatar-file" type="file" accept="image/*" required></label>
@@ -189,44 +203,7 @@
           </div>
         </section>
 
-        <!-- C. Chat Member -->
-        <section id="chat-section" class="section member-section chat-section noir-drawer-panel" hidden>
-          <h2>Chat Member</h2>
-          <p class="muted">Kirim pesan pribadi ke member lain.</p>
-          <div class="chat-layout panel">
-            <aside class="chat-sidebar">
-              <label class="chat-search-label" for="chat-search">Cari member</label>
-              <input id="chat-search" class="search" type="search" placeholder="Cari nama member…" autocomplete="off">
-              <div id="chat-contacts" class="chat-contacts"><p class="muted">Memuat daftar member…</p></div>
-            </aside>
-            <section class="chat-conversation" aria-label="Percakapan pribadi">
-              <div id="chat-empty" class="chat-empty">
-                <span>友</span>
-                <strong>Pilih member untuk mulai chat</strong>
-                <p class="muted">Percakapan hanya terlihat oleh pengirim dan penerima.</p>
-              </div>
-              <div id="chat-active" class="hidden">
-                <header class="chat-person-header">
-                  <div class="chat-person-avatar" id="chat-person-avatar">友</div>
-                  <div>
-                    <strong id="chat-person-name">Member</strong>
-                    <small id="chat-person-role">MEMBER</small>
-                  </div>
-                </header>
-                <div id="chat-messages" class="chat-messages" aria-live="polite"><p class="muted">Memuat pesan…</p></div>
-                <form id="chat-form" class="chat-compose">
-                  <textarea id="chat-message-input" rows="1" maxlength="2000" placeholder="Tulis pesan…" aria-label="Tulis pesan" required></textarea>
-                  <button class="btn primary chat-send" type="submit" aria-label="Kirim pesan">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                  </button>
-                </form>
-                <p id="chat-status" class="status" aria-live="polite"></p>
-              </div>
-            </section>
-          </div>
-        </section>
-
-        <!-- D. Verifikasi TikTok -->
+        <!-- C. Verifikasi TikTok -->
         <section id="sec-tiktok" class="panel profile-edit-panel noir-drawer-panel" hidden>
           <h2>Verifikasi TikTok</h2>
           <p class="muted">Masukkan username dan link akun TikTok untuk mendapatkan lencana terverifikasi.</p>
@@ -238,7 +215,7 @@
           </form>
         </section>
 
-        <!-- E. Pengaturan & Info Akun -->
+        <!-- D. Pengaturan & Info Akun -->
         <section id="sec-account" class="panel profile-edit-panel noir-drawer-panel" hidden>
           <h2>Pengaturan &amp; Info Akun</h2>
           <p class="muted">Email terdaftar: <strong id="summary-email" style="color:#fff">—</strong></p>
@@ -299,7 +276,9 @@
   <script type="module" src="/global-member-profile.js"></script>
   <script type="module" src="/smooth-scroll.js"></script>
   <script>
-    // 1. Logika Pasang & Simpan Banner + Bio Member
+    // =========================================================================
+    // PEMANGKASAN (CROPPER) BANNER INTERAKTIF & BIO PROFIL
+    // =========================================================================
     const BANNER_KEY = "gp_member_banner_data_v1";
     const BIO_KEY = "gp_member_bio_text_v1";
 
@@ -308,6 +287,19 @@
     const bioInput = document.getElementById("member-bio-input");
     const bannerFile = document.getElementById("banner-file-input");
     const bannerStatus = document.getElementById("banner-status");
+
+    const bannerCropper = document.getElementById("banner-cropper");
+    const bannerCropBox = document.getElementById("banner-crop-box");
+    const bannerPreviewImg = document.getElementById("banner-crop-preview-img");
+    const bannerZoom = document.getElementById("banner-zoom");
+
+    let rawBannerImage = null;
+    let bZoom = 1;
+    let bOffsetX = 0;
+    let bOffsetY = 0;
+    let isDraggingBanner = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
 
     function loadSavedBannerAndBio() {
       const savedBanner = localStorage.getItem(BANNER_KEY);
@@ -323,53 +315,124 @@
     }
     loadSavedBannerAndBio();
 
-    // Kompres & potong gambar banner agar ringan dan tajam
-    function compressBanner(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const targetW = 1080;
-            const targetH = 380;
-            canvas.width = targetW;
-            canvas.height = targetH;
-            const ctx = canvas.getContext("2d");
+    function updateBannerCropTransform() {
+      if (!rawBannerImage || !bannerCropBox || !bannerPreviewImg) return;
+      const boxW = bannerCropBox.clientWidth || 320;
+      const boxH = bannerCropBox.clientHeight || 107;
 
-            const scale = Math.max(targetW / img.width, targetH / img.height);
-            const w = img.width * scale;
-            const h = img.height * scale;
-            ctx.drawImage(img, (targetW - w) / 2, (targetH - h) / 2, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.85));
-          };
-          img.onerror = reject;
-          img.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+      const baseScale = Math.max(boxW / rawBannerImage.width, boxH / rawBannerImage.height);
+      const dispW = rawBannerImage.width * baseScale * bZoom;
+      const dispH = rawBannerImage.height * baseScale * bZoom;
+
+      const maxPanX = Math.max(0, (dispW - boxW) / 2);
+      const maxPanY = Math.max(0, (dispH - boxH) / 2);
+      bOffsetX = Math.max(-maxPanX, Math.min(maxPanX, bOffsetX));
+      bOffsetY = Math.max(-maxPanY, Math.min(maxPanY, bOffsetY));
+
+      bannerPreviewImg.style.width = `${dispW}px`;
+      bannerPreviewImg.style.height = `${dispH}px`;
+      bannerPreviewImg.style.transform = `translate(calc(-50% + ${bOffsetX}px), calc(-50% + ${bOffsetY}px))`;
     }
 
-    document.getElementById("banner-bio-form")?.addEventListener("submit", async (e) => {
+    bannerFile?.addEventListener("change", () => {
+      const file = bannerFile.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          rawBannerImage = img;
+          bZoom = 1;
+          bOffsetX = 0;
+          bOffsetY = 0;
+          if (bannerZoom) bannerZoom.value = "1";
+          bannerPreviewImg.src = reader.result;
+          bannerCropper.classList.remove("hidden");
+          requestAnimationFrame(updateBannerCropTransform);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    bannerZoom?.addEventListener("input", () => {
+      bZoom = Number(bannerZoom.value) || 1;
+      updateBannerCropTransform();
+    });
+
+    // Kontrol Geser (Pointer / Sentuh Layar HP)
+    bannerCropBox?.addEventListener("pointerdown", (e) => {
+      if (!rawBannerImage) return;
+      isDraggingBanner = true;
+      dragStartX = e.clientX - bOffsetX;
+      dragStartY = e.clientY - bOffsetY;
+      bannerCropBox.setPointerCapture(e.pointerId);
+    });
+
+    bannerCropBox?.addEventListener("pointermove", (e) => {
+      if (!isDraggingBanner) return;
+      bOffsetX = e.clientX - dragStartX;
+      bOffsetY = e.clientY - dragStartY;
+      updateBannerCropTransform();
+    });
+
+    bannerCropBox?.addEventListener("pointerup", () => {
+      isDraggingBanner = false;
+    });
+    bannerCropBox?.addEventListener("pointercancel", () => {
+      isDraggingBanner = false;
+    });
+
+    window.addEventListener("resize", updateBannerCropTransform);
+
+    function renderCroppedBannerDataUrl() {
+      const targetW = 1080;
+      const targetH = 360;
+      const boxW = bannerCropBox.clientWidth || 320;
+      const boxH = bannerCropBox.clientHeight || 107;
+
+      const baseScale = Math.max(boxW / rawBannerImage.width, boxH / rawBannerImage.height);
+      const dispW = rawBannerImage.width * baseScale * bZoom;
+      const dispH = rawBannerImage.height * baseScale * bZoom;
+
+      const ratioX = targetW / boxW;
+      const ratioY = targetH / boxH;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+
+      const drawW = dispW * ratioX;
+      const drawH = dispH * ratioY;
+      const drawX = (targetW - drawW) / 2 + bOffsetX * ratioX;
+      const drawY = (targetH - drawH) / 2 + bOffsetY * ratioY;
+
+      ctx.drawImage(rawBannerImage, drawX, drawY, drawW, drawH);
+      return canvas.toDataURL("image/jpeg", 0.88);
+    }
+
+    document.getElementById("banner-bio-form")?.addEventListener("submit", (e) => {
       e.preventDefault();
       try {
-        if (bannerFile?.files?.[0]) {
-          bannerStatus.textContent = "Memproses banner…";
-          const dataUrl = await compressBanner(bannerFile.files[0]);
-          localStorage.setItem(BANNER_KEY, dataUrl);
-          bannerImg.src = dataUrl;
+        if (rawBannerImage) {
+          const croppedUrl = renderCroppedBannerDataUrl();
+          localStorage.setItem(BANNER_KEY, croppedUrl);
+          bannerImg.src = croppedUrl;
           bannerImg.hidden = false;
+          bannerCropper.classList.add("hidden");
+          rawBannerImage = null;
+          bannerFile.value = "";
         }
         const bioVal = bioInput.value.trim();
         if (bioVal) {
           localStorage.setItem(BIO_KEY, bioVal);
           bioDisplay.textContent = bioVal;
         }
-        bannerStatus.textContent = "✓ Banner & bio profil berhasil disimpan!";
-        setTimeout(() => bannerStatus.textContent = "", 3000);
+        bannerStatus.textContent = "✓ Banner terpangkas & bio profil berhasil disimpan!";
+        setTimeout(() => bannerStatus.textContent = "", 3200);
       } catch {
-        bannerStatus.textContent = "Gagal memproses gambar banner.";
+        bannerStatus.textContent = "Gagal menyimpan banner.";
       }
     });
 
@@ -378,10 +441,12 @@
       bannerImg.src = "";
       bannerImg.hidden = true;
       bannerFile.value = "";
+      rawBannerImage = null;
+      bannerCropper.classList.add("hidden");
       bannerStatus.textContent = "Banner dikembalikan ke default.";
     });
 
-    // 2. Navigasi Kotak Menu Profil
+    // Navigasi Kotak Menu Profil
     const menuTriggers = document.querySelectorAll("[data-open-section]");
     const drawerPanels = document.querySelectorAll(".noir-drawer-panel");
 
@@ -398,7 +463,7 @@
       });
     });
 
-    // 3. Tombol Share Profil
+    // Tombol Share Profil
     document.getElementById("btn-share-profile")?.addEventListener("click", () => {
       navigator.clipboard?.writeText(location.origin + "/members.html");
       alert("Link profil member berhasil disalin!");
