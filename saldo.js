@@ -13,50 +13,35 @@ const say = (id, s) => { const e = $(id); if (e) e.textContent = s || ""; };
 
 let me = null, owner = false, profiles = [];
 
-function cosmeticPreview(item, small = false) {
-  const iconValue = String(item.icon || "");
-  const raw = iconValue.toLowerCase().split("/").pop();
-  const itemName = String(item.name || item.item_name || "");
-  const name = (itemName + " " + String(item.category || "") + " " + raw).toLowerCase();
-  const artByName = [
-    [/shadow\s*blossom|bingkai shadow|border shadow/i, "frame-shadow-blossom.png"],
-    [/border\s*alya|bingkai alya/i, "frame-border-alya.png"],
-    [/border\s*mahiru|bingkai mahiru/i, "frame-border-mahiru.png"],
-    [/border\s*tohka|bingkai tohka/i, "frame-border-tohka.png"],
-    [/border\s*mai.*blue|bingkai mai.*blue/i, "frame-border-mai-blue.png"],
-    [/border\s*kurumi|bingkai kurumi/i, "frame-border-kurumi.png"],
-    [/border\s*elaina|bingkai elaina/i, "frame-border-elaina.png"],
-    [/border\s*mai|bingkai mai/i, "frame-border-mai.png"],
-    [/cosmic\s*lavender/i, "frame-cosmic-lavender.png"],
-    [/crimson\s*legend/i, "frame-crimson-legend.png"]
-  ];
-  const matched = artByName.find(([re]) => re.test(itemName));
-  const art = matched?.[1] || (raw.startsWith("frame-border-") || ["frame-cosmic-lavender.png", "frame-crimson-legend.png", "frame-shadow-blossom.png"].includes(raw) ? raw : "");
-  const label = esc(itemName || "kosmetik profil");
+// Daftar 7 Border Anime Resmi yang Diizinkan
+const ALLOWED_BORDERS = [
+  { re: /^border\s*alya$/i, file: "frame-border-alya.png" },
+  { re: /^border\s*mahiru$/i, file: "frame-border-mahiru.png" },
+  { re: /^border\s*tohka$/i, file: "frame-border-tohka.png" },
+  { re: /^border\s*mai$/i, file: "frame-border-mai.png" },
+  { re: /^border\s*kurumi$/i, file: "frame-border-kurumi.png" },
+  { re: /^border\s*elaina$/i, file: "frame-border-elaina.png" },
+  { re: /^border\s*mai\s*blue$/i, file: "frame-border-mai-blue.png" }
+];
 
-  if (/^https?:\/\//i.test(iconValue)) {
-    return `<div class="cosmetic-preview custom-art-frame ${small ? "owned-preview" : ""}" role="img" aria-label="Pratinjau ${label}"><img class="cosmetic-frame-art" src="${esc(iconValue)}" alt="${label}" loading="lazy" onerror="this.closest('.custom-art-frame').classList.add('art-missing');this.remove()"></div>`;
-  }
+function getAllowedBorderArt(item) {
+  const itemName = String(item.name || item.item_name || "").trim();
+  const raw = String(item.icon || "").toLowerCase().split("/").pop();
+  const byName = ALLOWED_BORDERS.find(b => b.re.test(itemName));
+  if (byName) return byName.file;
+  const byFile = ALLOWED_BORDERS.find(b => b.file === raw);
+  return byFile ? byFile.file : null;
+}
+
+function cosmeticPreview(item, small = false) {
+  const itemName = String(item.name || item.item_name || "");
+  const art = getAllowedBorderArt(item);
+  const label = esc(itemName || "Border Anime");
+
   if (art) {
     return `<div class="cosmetic-preview custom-art-frame ${small ? "owned-preview" : ""}" role="img" aria-label="Pratinjau ${label}"><img class="cosmetic-frame-art" src="/${art}" alt="${label}" loading="lazy" onerror="this.closest('.custom-art-frame').classList.add('art-missing');this.remove()"></div>`;
   }
-
-  let kind = "frame";
-  if (raw.includes("effect") || name.includes("efek")) kind = "effect";
-  if (raw.includes("badge") || name.includes("gelar") || name.includes("lencana")) kind = "badge";
-
-  let family = "frame-purple";
-  if (/emas|gold|royal/.test(name)) family = "frame-gold";
-  else if (/es|ice|cyan|ocean/.test(name)) family = "frame-ice";
-  else if (/mawar|rose|pink|love/.test(name)) family = "frame-rose";
-  else if (/neon|rgb|rainbow|pelangi/.test(name)) family = "frame-neon";
-  else if (/silver|perak|chrome/.test(name)) family = "frame-silver";
-
-  return `<div class="cosmetic-preview ${kind} ${family} ${small ? "owned-preview" : ""}" role="img" aria-label="Pratinjau ${label}"></div>`;
-}
-
-function isFrameItem(item) {
-  return /frame|border|bingkai/i.test(String(item.category || "")) || /frame|border|bingkai/i.test(String(item.name || item.item_name || ""));
+  return "";
 }
 
 function levelFor(points) {
@@ -81,8 +66,8 @@ async function init() {
   const { data: profile } = await db.from("staff_profiles").select("display_name,role").eq("user_id", me.id).maybeSingle();
   owner = String(profile?.role || "").toLowerCase() === "owner";
   if (owner) {
-    $("#owner-panel").classList.remove("hidden");
-    $("#owner-link").classList.remove("hidden");
+    $("#owner-panel")?.classList.remove("hidden");
+    $("#owner-link")?.classList.remove("hidden");
   }
   await Promise.all([loadMine(), loadShop(), loadMissions(), loadProfiles(), loadGifts()]);
   if (owner) await loadOwner();
@@ -124,9 +109,8 @@ async function loadMine() {
 
 async function loadShop() {
   const { data, error } = await db.from("wallet_shop_items").select("*").eq("is_active", true).order("price");
-  const items = data || [];
-  const borderItems = items.filter(isFrameItem);
-  const otherItems = items.filter(i => !isFrameItem(i));
+  // Filter hanya 7 Border Anime yang diizinkan
+  const borderItems = (data || []).filter(i => Boolean(getAllowedBorderArt(i)));
 
   const card = i => `<article class="wallet-card"><div class="wallet-icon">${cosmeticPreview(i)}</div><h3>${esc(i.name)}</h3><p class="muted">${esc(i.description)}</p><p><strong>${esc(fmtSaldo(i.price))}</strong></p><button class="btn primary buy-item" data-id="${esc(i.id)}">Beli untuk koleksi</button></article>`;
 
@@ -136,16 +120,13 @@ async function loadShop() {
       ? borderItems.map(card).join("")
       : '<p class="muted">Belum ada border anime aktif.</p>';
 
-  $("#other-shop-items").innerHTML = error
-    ? ""
-    : otherItems.length
-      ? otherItems.map(card).join("")
-      : '<p class="muted">Belum ada hadiah atau kosmetik lain yang aktif.</p>';
+  const otherEl = $("#other-shop-items");
+  if (otherEl) otherEl.innerHTML = "";
 
   document.querySelectorAll(".buy-item").forEach(b => b.addEventListener("click", async () => {
     b.disabled = true;
     const { error } = await db.rpc("wallet_purchase_item", { p_item_id: b.dataset.id });
-    say("#wallet-status", error ? "Pembelian gagal: " + error.message : "Berhasil dibeli! Item masuk ke koleksi. Pembelian border memberi bonus poin sebesar 50% harga.");
+    say("#wallet-status", error ? "Pembelian gagal: " + error.message : "Berhasil dibeli! Border masuk ke koleksi. Pembelian border memberi bonus poin sebesar 50% harga.");
     await loadMine();
     await loadShop();
     b.disabled = false;
@@ -275,12 +256,12 @@ $("#item-form").addEventListener("submit", async e => {
   const { error } = await db.from("wallet_shop_items").insert({
     name: String(f.get("name")),
     description: String(f.get("description") || ""),
-    category: String(f.get("category")),
-    icon: String(f.get("icon") || "frame-purple"),
+    category: "frame",
+    icon: String(f.get("icon") || "/frame-border-alya.png"),
     price: Number(f.get("price")),
     is_active: true
   });
-  say("#item-status", error ? "Gagal menambah item: " + error.message : "Item toko ditambahkan.");
+  say("#item-status", error ? "Gagal menambah item: " + error.message : "Border anime ditambahkan.");
   if (!error) {
     e.currentTarget.reset();
     await loadShop();
