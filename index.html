@@ -51,8 +51,6 @@
     #home-members[hidden] {
       display: none !important;
     }
-
-    /* Floating BGM Music Player */
     .gp-bgm-widget {
       position: fixed;
       right: 16px;
@@ -233,14 +231,16 @@
     </div>
   </footer>
 
-  <!-- Pemutar Musik Melayang -->
   <div id="gp-bgm-widget" class="gp-bgm-widget" aria-label="Pemutar musik latar">
     <button id="gp-bgm-toggle" class="gp-bgm-btn" type="button" aria-label="Putar atau jeda musik">
       <svg id="gp-bgm-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
     </button>
     <div class="gp-bgm-bars" aria-hidden="true"><span></span><span></span><span></span></div>
-    <span id="gp-bgm-label" class="gp-bgm-label">BGM: TAP PLAY</span>
-    <audio id="gp-bgm-audio" src="/bgm.mp3" loop preload="metadata"></audio>
+    <span id="gp-bgm-label" class="gp-bgm-label">BGM: TAP</span>
+    <audio id="gp-bgm-audio" loop preload="auto">
+      <source src="/bgm.m4a" type="audio/mp4">
+      <source src="/bgm.mp3" type="audio/mpeg">
+    </audio>
   </div>
 
   <div id="global-member-profile" class="public-profile-modal hidden" role="dialog" aria-modal="true" aria-label="Profil member">
@@ -270,7 +270,6 @@
     import { initInstallButton } from "/pwa.js";
     initInstallButton();
 
-    // Kontrol Pemutar Musik BGM
     const widget = document.getElementById("gp-bgm-widget");
     const audio = document.getElementById("gp-bgm-audio");
     const btn = document.getElementById("gp-bgm-toggle");
@@ -278,7 +277,7 @@
     const label = document.getElementById("gp-bgm-label");
     const MUTE_KEY = "gp_bgm_muted_v1";
 
-    audio.volume = 0.45;
+    audio.volume = 0.55;
 
     function syncBgmUI(playing) {
       widget.classList.toggle("is-playing", playing);
@@ -288,39 +287,39 @@
         : '<polygon points="6 4 20 12 6 20 6 4"/>';
     }
 
-    async function startBgm() {
-      if (localStorage.getItem(MUTE_KEY) === "1") return;
+    async function tryPlay() {
       try {
         await audio.play();
         syncBgmUI(true);
+        return true;
       } catch {
         syncBgmUI(false);
+        return false;
       }
     }
 
-    // Otomatis nyala pada sentuhan/klik pertama pengunjung
-    const unlockOnce = () => {
-      startBgm();
-      window.removeEventListener("pointerdown", unlockOnce);
-      window.removeEventListener("keydown", unlockOnce);
+    const onFirstTap = async () => {
+      if (localStorage.getItem(MUTE_KEY) === "1") return;
+      const ok = await tryPlay();
+      if (ok) {
+        window.removeEventListener("touchend", onFirstTap);
+        window.removeEventListener("click", onFirstTap);
+      }
     };
-    window.addEventListener("pointerdown", unlockOnce, { once: true });
-    window.addEventListener("keydown", unlockOnce, { once: true });
+    window.addEventListener("touchend", onFirstTap);
+    window.addEventListener("click", onFirstTap);
 
     btn.addEventListener("click", async e => {
       e.stopPropagation();
       if (audio.paused) {
         localStorage.removeItem(MUTE_KEY);
-        await startBgm();
+        const ok = await tryPlay();
+        if (!ok) label.textContent = "FILE ERROR";
       } else {
         audio.pause();
         localStorage.setItem(MUTE_KEY, "1");
         syncBgmUI(false);
       }
-    });
-
-    audio.addEventListener("error", () => {
-      label.textContent = "NO BGM.MP3";
     });
   </script>
 </body>
