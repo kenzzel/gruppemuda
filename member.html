@@ -4,204 +4,250 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#060608">
-  <title>Dashboard Member | — Grup Pemuda`友</title>
-  <meta name="description" content="Dashboard pribadi member — Grup Pemuda`友.">
+  <title>Profil &amp; Dashboard Member | — Grup Pemuda`友</title>
+  <meta name="description" content="Profil pribadi member — Grup Pemuda`友.">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/">
       <span class="brand-mark">友</span>
-      <span>— Grup Pemuda<small>MEMBER DASHBOARD</small></span>
+      <span>— Grup Pemuda<small>MEMBER PROFILE</small></span>
     </a>
     <nav>
       <a href="/">Website</a>
-      <a href="/saldo.html">Shop &amp; Border Anime</a>
-      <a href="/members.html">Member Terdaftar</a>
-      <a href="/register.html">Daftar Member</a>
+      <a href="/saldo.html">Shop</a>
+      <a href="/members.html">Member</a>
+      <a href="/register.html">Daftar</a>
     </nav>
   </header>
 
   <main class="wrap admin-wrap member-dashboard">
-    <div class="eyebrow"><span class="dot"></span> PRIVATE MEMBER AREA</div>
-    <h1 class="member-title">Dashboard <span>Member</span></h1>
-    <p class="muted">Kelola profilmu, koleksi border anime, temukan member lain, dan lanjutkan percakapan pribadi.</p>
-
+    <!-- Form Login Jika Belum Masuk -->
     <section id="login-panel" class="panel admin-panel">
+      <div class="eyebrow"><span class="dot"></span> PRIVATE MEMBER AREA</div>
       <h2>Masuk ke akunmu</h2>
       <p class="muted">Gunakan email dan password yang kamu pakai saat mendaftar.</p>
       <form id="login-form" class="form-grid">
         <label>Email<input name="email" type="email" autocomplete="email" required placeholder="nama@email.com"></label>
         <label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Password akunmu"></label>
-        <button class="btn primary" type="submit">Masuk ke Dashboard ↗</button>
+        <button class="btn primary" type="submit">Masuk ke Profil ↗</button>
         <p id="login-status" class="status" aria-live="polite"></p>
       </form>
       <p class="muted">Belum punya akun? <a href="/register.html" class="member-link">Daftar member</a>.</p>
       <p class="muted">Punya hak Admin/Owner? <a href="/admin.html" class="member-link">Login Admin terpisah</a>.</p>
     </section>
 
+    <!-- Tampilan Profil ala Screenshot (Banner + Avatar + Grid Menu) -->
     <section id="dashboard" class="hidden">
-      <div class="member-welcome panel">
-        <div class="member-avatar" id="member-avatar">友</div>
-        <div class="member-welcome-copy">
-          <div class="eyebrow">WELCOME BACK</div>
-          <h2>Halo, <span id="profile-name">Member</span>!</h2>
-          <p class="muted">Senang melihatmu kembali di Grup Pemuda.</p>
-          <a class="btn primary" href="/saldo.html">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-            Buka Shop &amp; Beli Border
+      <div class="noir-profile-shell">
+        <!-- 1. Area Banner Atas -->
+        <div class="noir-banner-box" id="member-banner-box">
+          <img id="member-banner-img" src="" alt="Banner Member" hidden>
+          <div class="noir-banner-gradient"></div>
+          <div class="noir-banner-actions">
+            <button type="button" class="noir-circle-btn" id="btn-share-profile" title="Salin Link Profil" aria-label="Salin link profil">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </button>
+            <button type="button" class="noir-circle-btn" data-open-section="sec-edit-media" title="Ganti Banner & Foto Profil" aria-label="Edit banner dan foto profil">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Baris Avatar Overlap + Nama + Bio -->
+        <div class="noir-profile-head">
+          <div class="noir-avatar-row">
+            <div class="member-avatar noir-main-avatar" id="member-avatar">友</div>
+            <div class="noir-identity">
+              <div class="noir-name-line">
+                <h1 id="profile-name">Member</h1>
+                <span id="profile-role" class="role-pill">MEMBER</span>
+              </div>
+              <a href="https://pemudagc.my.id" target="_blank" rel="noopener" class="noir-profile-link">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                pemudagc.my.id
+              </a>
+            </div>
+          </div>
+          <p class="noir-bio-text" id="member-bio-display">Member resmi — Grup Pemuda`友</p>
+        </div>
+
+        <!-- 3. Tiga Kolom Statistik Ringkas -->
+        <div class="noir-stats-row">
+          <div>
+            <strong id="summary-name">—</strong>
+            <span>Nama Tampilan</span>
+          </div>
+          <div>
+            <strong id="summary-date">—</strong>
+            <span>Bergabung</span>
+          </div>
+          <div>
+            <strong id="stat-border-count">7</strong>
+            <span>Border Tersedia</span>
+          </div>
+        </div>
+
+        <!-- 4. Dua Kartu Sorotan (Keanggotaan & Shop) -->
+        <div class="noir-highlight-grid">
+          <button type="button" class="noir-highlight-card" data-open-section="sec-borders">
+            <div>
+              <strong class="accent-txt">Keanggotaan</strong>
+              <span>Koleksi Border Anime</span>
+            </div>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+          </button>
+
+          <a href="/saldo.html" class="noir-highlight-card">
+            <div>
+              <strong>Shop &amp; Saldo</strong>
+              <span>Beli Border / Klaim Misi</span>
+            </div>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           </a>
         </div>
-        <span id="profile-role" class="role-pill">MEMBER</span>
-      </div>
 
-      <!-- Navigasi Tab Tombol Dashboard Member -->
-      <div class="member-nav-tabs scroll-reveal" role="tablist" aria-label="Menu Dashboard Member">
-        <button type="button" class="shop-tab-btn active" data-mtab="tab-chat" role="tab" aria-selected="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          Chat Member
-        </button>
-        <button type="button" class="shop-tab-btn" data-mtab="tab-borders" role="tab" aria-selected="false">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
-          Koleksi Border
-        </button>
-        <button type="button" class="shop-tab-btn" data-mtab="tab-avatar" role="tab" aria-selected="false">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          Foto Profil
-        </button>
-        <button type="button" class="shop-tab-btn" data-mtab="tab-tiktok" role="tab" aria-selected="false">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          Verifikasi TikTok
-        </button>
-        <button type="button" class="shop-tab-btn" data-mtab="tab-account" role="tab" aria-selected="false">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
-          Info Akun
-        </button>
-      </div>
+        <!-- 5. Grid Menu Kotak 3 Kolom (Seperti Dekorasi, Koleksi, Hadiah, Profil, Pengaturan, Aset) -->
+        <div class="noir-menu-grid">
+          <a href="/saldo.html" class="noir-menu-tile">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span>Shop</span>
+          </a>
 
-      <!-- Tab 1: Chat Member -->
-      <section id="tab-chat" class="section member-section chat-section member-tab-panel active scroll-reveal" role="tabpanel">
-        <div class="eyebrow">PRIVATE MESSAGES</div>
-        <h2 style="display:flex;align-items:center;gap:8px">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          Chat Member
-        </h2>
-        <p class="muted">Kirim pesan pribadi ke member lain. Nama dan role pengirim ditampilkan dari profil resmi.</p>
-        <div class="chat-layout panel">
-          <aside class="chat-sidebar">
-            <label class="chat-search-label" for="chat-search">Cari member</label>
-            <input id="chat-search" class="search" type="search" placeholder="Cari nama member…" autocomplete="off">
-            <div id="chat-contacts" class="chat-contacts"><p class="muted">Memuat daftar member…</p></div>
-          </aside>
-          <section class="chat-conversation" aria-label="Percakapan pribadi">
-            <div id="chat-empty" class="chat-empty">
-              <span>友</span>
-              <strong>Pilih member untuk mulai chat</strong>
-              <p class="muted">Percakapan hanya terlihat oleh pengirim dan penerima.</p>
-            </div>
-            <div id="chat-active" class="hidden">
-              <header class="chat-person-header">
-                <div class="chat-person-avatar" id="chat-person-avatar">友</div>
-                <div>
-                  <strong id="chat-person-name">Member</strong>
-                  <small id="chat-person-role">MEMBER</small>
-                </div>
-              </header>
-              <div id="chat-messages" class="chat-messages" aria-live="polite"><p class="muted">Memuat pesan…</p></div>
-              <form id="chat-form" class="chat-compose">
-                <textarea id="chat-message-input" rows="1" maxlength="2000" placeholder="Tulis pesan…" aria-label="Tulis pesan" required></textarea>
-                <button class="btn primary chat-send" type="submit" aria-label="Kirim pesan">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                </button>
-              </form>
-              <p id="chat-status" class="status" aria-live="polite"></p>
-            </div>
-          </section>
+          <button type="button" class="noir-menu-tile" data-open-section="sec-borders">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+            <span>Koleksi Border</span>
+          </button>
+
+          <button type="button" class="noir-menu-tile" data-open-section="chat-section">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Chat Member</span>
+          </button>
+
+          <button type="button" class="noir-menu-tile active-tile" data-open-section="sec-edit-media">
+            <span class="noir-tile-badge">BARU</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Foto &amp; Banner</span>
+          </button>
+
+          <button type="button" class="noir-menu-tile" data-open-section="sec-tiktok">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Verifikasi</span>
+          </button>
+
+          <button type="button" class="noir-menu-tile" data-open-section="sec-account">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Pengaturan</span>
+          </button>
         </div>
-      </section>
 
-      <!-- Tab 2: Koleksi Border Saya -->
-      <section id="tab-borders" class="panel profile-edit-panel member-tab-panel scroll-reveal" role="tabpanel" hidden>
-        <div id="member-border-collection">
-          <h2 style="display:flex;align-items:center;gap:8px">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
-            Koleksi Border Saya
-          </h2>
-          <p class="muted">Pilih border yang sudah kamu beli untuk memasangnya pada foto profil. Kamu bisa menggantinya kapan saja.</p>
-          <div id="member-border-status" class="status" aria-live="polite"></div>
-          <div id="member-border-list" class="wallet-grid"><p class="muted">Memuat koleksi border…</p></div>
-          <button type="button" id="member-border-remove" class="btn secondary" style="margin-top:12px">Lepas border</button>
-        </div>
-      </section>
+        <!-- 6. Panel Konten Dinamis Sesuai Kotak Menu yang Diklik -->
+        <!-- A. Pasang Foto Profil, Banner & Bio -->
+        <section id="sec-edit-media" class="panel profile-edit-panel noir-drawer-panel">
+          <h2>Pasang Foto Profil, Banner &amp; Bio</h2>
+          <p class="muted">Sesuaikan tampilan banner atas, foto profil 1:1, dan bio singkatmu.</p>
 
-      <!-- Tab 3: Foto Profil -->
-      <section id="tab-avatar" class="panel profile-edit-panel member-tab-panel scroll-reveal" role="tabpanel" hidden>
-        <h2 style="display:flex;align-items:center;gap:8px">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          Foto profil
-        </h2>
-        <p class="muted">Pilih foto dari galeri HP. Format gambar maksimal 5 MB.</p>
-        <form id="avatar-form" class="form-grid">
-          <label>Pilih foto profil<input id="avatar-file" type="file" accept="image/*" required></label>
-          <div id="avatar-cropper" class="avatar-cropper hidden">
-            <p class="muted">Atur foto agar pas di bingkai. Foto akan disimpan dengan rasio 1:1.</p>
-            <div class="avatar-crop-preview"><img id="avatar-crop-preview-img" alt="Pratinjau foto profil"></div>
-            <label>Perbesar / perkecil foto<input id="avatar-zoom" type="range" min="1" max="3" step="0.05" value="1"></label>
-            <p class="muted">Geser gambar di area pratinjau untuk mengatur posisi.</p>
+          <!-- Form Banner & Bio -->
+          <form id="banner-bio-form" class="form-grid" style="margin-bottom:22px;padding-bottom:18px;border-bottom:1.5px solid var(--line-dim)">
+            <label>Pilih Gambar Banner (Rasio Lebar)
+              <input id="banner-file-input" type="file" accept="image/*">
+            </label>
+            <label>Bio Singkat Profil
+              <input id="member-bio-input" type="text" maxlength="90" placeholder="Contoh: elaina is my mine / Anime & MLBB Enthusiast">
+            </label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn primary" type="submit">Simpan Banner &amp; Bio</button>
+              <button class="btn secondary" type="button" id="reset-banner-btn">Hapus Banner</button>
+            </div>
+            <p id="banner-status" class="status" aria-live="polite"></p>
+          </form>
+
+          <!-- Form Foto Profil (Terhubung langsung ke member.js) -->
+          <h3>Foto Profil (1:1)</h3>
+          <form id="avatar-form" class="form-grid">
+            <label>Pilih foto profil<input id="avatar-file" type="file" accept="image/*" required></label>
+            <div id="avatar-cropper" class="avatar-cropper hidden">
+              <p class="muted">Atur foto agar pas di bingkai. Foto akan disimpan dengan rasio 1:1.</p>
+              <div class="avatar-crop-preview"><img id="avatar-crop-preview-img" alt="Pratinjau foto profil"></div>
+              <label>Perbesar / perkecil foto<input id="avatar-zoom" type="range" min="1" max="3" step="0.05" value="1"></label>
+              <p class="muted">Geser gambar di area pratinjau untuk mengatur posisi.</p>
+            </div>
+            <button class="btn primary" type="submit">Simpan Foto Profil</button>
+            <p id="avatar-status" class="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <!-- B. Koleksi Border -->
+        <section id="sec-borders" class="panel profile-edit-panel noir-drawer-panel" hidden>
+          <div id="member-border-collection">
+            <h2>Koleksi Border Saya</h2>
+            <p class="muted">Pilih border yang sudah kamu beli untuk memasangnya pada foto profil.</p>
+            <div id="member-border-status" class="status" aria-live="polite"></div>
+            <div id="member-border-list" class="wallet-grid"><p class="muted">Memuat koleksi border…</p></div>
+            <button type="button" id="member-border-remove" class="btn secondary" style="margin-top:12px">Lepas border</button>
           </div>
-          <button class="btn primary" type="submit">Simpan Foto Profil</button>
-          <p id="avatar-status" class="status" aria-live="polite"></p>
-        </form>
-      </section>
+        </section>
 
-      <!-- Tab 4: Verifikasi TikTok -->
-      <section id="tab-tiktok" class="panel profile-edit-panel member-tab-panel scroll-reveal" role="tabpanel" hidden>
-        <h2 style="display:flex;align-items:center;gap:8px">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          Verifikasi TikTok
-        </h2>
-        <p class="muted">Masukkan username dan link akun TikTok. Owner akan memeriksa akun secara manual. Jika disetujui, lencana tampil di profil publik dan link membuka akun TikTok yang benar.</p>
-        <form id="tiktok-verification-form" class="form-grid">
-          <label>Username TikTok<input name="username" required maxlength="40" placeholder="@username"></label>
-          <label>Link profil TikTok<input name="profile_url" type="url" required placeholder="https://www.tiktok.com/@username"></label>
-          <button class="btn primary" type="submit">Kirim untuk diperiksa</button>
-          <p id="tiktok-verification-status" class="status" aria-live="polite"></p>
-        </form>
-      </section>
+        <!-- C. Chat Member -->
+        <section id="chat-section" class="section member-section chat-section noir-drawer-panel" hidden>
+          <h2>Chat Member</h2>
+          <p class="muted">Kirim pesan pribadi ke member lain.</p>
+          <div class="chat-layout panel">
+            <aside class="chat-sidebar">
+              <label class="chat-search-label" for="chat-search">Cari member</label>
+              <input id="chat-search" class="search" type="search" placeholder="Cari nama member…" autocomplete="off">
+              <div id="chat-contacts" class="chat-contacts"><p class="muted">Memuat daftar member…</p></div>
+            </aside>
+            <section class="chat-conversation" aria-label="Percakapan pribadi">
+              <div id="chat-empty" class="chat-empty">
+                <span>友</span>
+                <strong>Pilih member untuk mulai chat</strong>
+                <p class="muted">Percakapan hanya terlihat oleh pengirim dan penerima.</p>
+              </div>
+              <div id="chat-active" class="hidden">
+                <header class="chat-person-header">
+                  <div class="chat-person-avatar" id="chat-person-avatar">友</div>
+                  <div>
+                    <strong id="chat-person-name">Member</strong>
+                    <small id="chat-person-role">MEMBER</small>
+                  </div>
+                </header>
+                <div id="chat-messages" class="chat-messages" aria-live="polite"><p class="muted">Memuat pesan…</p></div>
+                <form id="chat-form" class="chat-compose">
+                  <textarea id="chat-message-input" rows="1" maxlength="2000" placeholder="Tulis pesan…" aria-label="Tulis pesan" required></textarea>
+                  <button class="btn primary chat-send" type="submit" aria-label="Kirim pesan">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  </button>
+                </form>
+                <p id="chat-status" class="status" aria-live="polite"></p>
+              </div>
+            </section>
+          </div>
+        </section>
 
-      <!-- Tab 5: Info Akun -->
-      <section id="tab-account" class="member-tab-panel scroll-reveal" role="tabpanel" hidden>
-        <div class="member-summary-grid">
-          <article class="panel summary-card">
-            <span class="summary-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
-            </span>
-            <p class="muted">Nama tampilan</p>
-            <strong id="summary-name">—</strong>
-          </article>
-          <article class="panel summary-card">
-            <span class="summary-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            </span>
-            <p class="muted">Email akun</p>
-            <strong id="summary-email">—</strong>
-          </article>
-          <article class="panel summary-card">
-            <span class="summary-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            </span>
-            <p class="muted">Bergabung sejak</p>
-            <strong id="summary-date">—</strong>
-          </article>
-        </div>
-      </section>
+        <!-- D. Verifikasi TikTok -->
+        <section id="sec-tiktok" class="panel profile-edit-panel noir-drawer-panel" hidden>
+          <h2>Verifikasi TikTok</h2>
+          <p class="muted">Masukkan username dan link akun TikTok untuk mendapatkan lencana terverifikasi.</p>
+          <form id="tiktok-verification-form" class="form-grid">
+            <label>Username TikTok<input name="username" required maxlength="40" placeholder="@username"></label>
+            <label>Link profil TikTok<input name="profile_url" type="url" required placeholder="https://www.tiktok.com/@username"></label>
+            <button class="btn primary" type="submit">Kirim untuk diperiksa</button>
+            <p id="tiktok-verification-status" class="status" aria-live="polite"></p>
+          </form>
+        </section>
 
-      <div class="member-actions scroll-reveal">
-        <p id="dashboard-status" class="status" aria-live="polite"></p>
-        <button id="logout" class="btn secondary" type="button">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          Keluar dari akun
-        </button>
+        <!-- E. Pengaturan & Info Akun -->
+        <section id="sec-account" class="panel profile-edit-panel noir-drawer-panel" hidden>
+          <h2>Pengaturan &amp; Info Akun</h2>
+          <p class="muted">Email terdaftar: <strong id="summary-email" style="color:#fff">—</strong></p>
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+            <a href="/admin.html" class="btn secondary">Panel Owner / Admin</a>
+            <button id="logout" class="btn primary" type="button">Keluar dari Akun</button>
+          </div>
+          <p id="dashboard-status" class="status" aria-live="polite"></p>
+        </section>
       </div>
     </section>
   </main>
@@ -253,63 +299,110 @@
   <script type="module" src="/global-member-profile.js"></script>
   <script type="module" src="/smooth-scroll.js"></script>
   <script>
-    // Animasi Smooth Scroll Reveal
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry, idx) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => {
-            entry.target.classList.add("is-visible");
-          }, idx * 70);
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+    // 1. Logika Pasang & Simpan Banner + Bio Member
+    const BANNER_KEY = "gp_member_banner_data_v1";
+    const BIO_KEY = "gp_member_bio_text_v1";
 
-    function scanScrollReveal() {
-      document.querySelectorAll(".scroll-reveal, .wallet-card, .summary-card").forEach(el => {
-        if (!el.classList.contains("is-visible")) {
-          el.classList.add("scroll-reveal");
-          revealObserver.observe(el);
-        }
-      });
-    }
+    const bannerImg = document.getElementById("member-banner-img");
+    const bioDisplay = document.getElementById("member-bio-display");
+    const bioInput = document.getElementById("member-bio-input");
+    const bannerFile = document.getElementById("banner-file-input");
+    const bannerStatus = document.getElementById("banner-status");
 
-    const domWatcher = new MutationObserver(() => scanScrollReveal());
-    domWatcher.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener("load", scanScrollReveal);
-
-    // Navigasi Tab Tombol Dashboard Member
-    const mTabBtns = document.querySelectorAll("[data-mtab]");
-    const mTabPanels = document.querySelectorAll(".member-tab-panel");
-
-    function openMemberTab(tabId) {
-      mTabBtns.forEach(btn => {
-        const isActive = btn.dataset.mtab === tabId;
-        btn.classList.toggle("active", isActive);
-        btn.setAttribute("aria-selected", String(isActive));
-      });
-      mTabPanels.forEach(panel => {
-        const isMatch = panel.id === tabId;
-        panel.classList.toggle("active", isMatch);
-        panel.hidden = !isMatch;
-        if (isMatch) {
-          panel.classList.remove("is-visible");
-          requestAnimationFrame(() => scanScrollReveal());
-        }
-      });
-    }
-
-    mTabBtns.forEach(btn => {
-      btn.addEventListener("click", () => openMemberTab(btn.dataset.mtab));
-    });
-
-    if (location.hash) {
-      const target = location.hash.replace("#", "");
-      if (target === "chat-section") openMemberTab("tab-chat");
-      if (["tab-chat", "tab-borders", "tab-avatar", "tab-tiktok", "tab-account"].includes(target)) {
-        openMemberTab(target);
+    function loadSavedBannerAndBio() {
+      const savedBanner = localStorage.getItem(BANNER_KEY);
+      if (savedBanner && bannerImg) {
+        bannerImg.src = savedBanner;
+        bannerImg.hidden = false;
+      }
+      const savedBio = localStorage.getItem(BIO_KEY);
+      if (savedBio) {
+        if (bioDisplay) bioDisplay.textContent = savedBio;
+        if (bioInput) bioInput.value = savedBio;
       }
     }
+    loadSavedBannerAndBio();
+
+    // Kompres & potong gambar banner agar ringan dan tajam
+    function compressBanner(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const targetW = 1080;
+            const targetH = 380;
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext("2d");
+
+            const scale = Math.max(targetW / img.width, targetH / img.height);
+            const w = img.width * scale;
+            const h = img.height * scale;
+            ctx.drawImage(img, (targetW - w) / 2, (targetH - h) / 2, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("banner-bio-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        if (bannerFile?.files?.[0]) {
+          bannerStatus.textContent = "Memproses banner…";
+          const dataUrl = await compressBanner(bannerFile.files[0]);
+          localStorage.setItem(BANNER_KEY, dataUrl);
+          bannerImg.src = dataUrl;
+          bannerImg.hidden = false;
+        }
+        const bioVal = bioInput.value.trim();
+        if (bioVal) {
+          localStorage.setItem(BIO_KEY, bioVal);
+          bioDisplay.textContent = bioVal;
+        }
+        bannerStatus.textContent = "✓ Banner & bio profil berhasil disimpan!";
+        setTimeout(() => bannerStatus.textContent = "", 3000);
+      } catch {
+        bannerStatus.textContent = "Gagal memproses gambar banner.";
+      }
+    });
+
+    document.getElementById("reset-banner-btn")?.addEventListener("click", () => {
+      localStorage.removeItem(BANNER_KEY);
+      bannerImg.src = "";
+      bannerImg.hidden = true;
+      bannerFile.value = "";
+      bannerStatus.textContent = "Banner dikembalikan ke default.";
+    });
+
+    // 2. Navigasi Kotak Menu Profil
+    const menuTriggers = document.querySelectorAll("[data-open-section]");
+    const drawerPanels = document.querySelectorAll(".noir-drawer-panel");
+
+    menuTriggers.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-open-section");
+        document.querySelectorAll(".noir-menu-tile").forEach(t => t.classList.remove("active-tile"));
+        if (btn.classList.contains("noir-menu-tile")) btn.classList.add("active-tile");
+
+        drawerPanels.forEach(p => {
+          p.hidden = p.id !== targetId;
+        });
+        document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    // 3. Tombol Share Profil
+    document.getElementById("btn-share-profile")?.addEventListener("click", () => {
+      navigator.clipboard?.writeText(location.origin + "/members.html");
+      alert("Link profil member berhasil disalin!");
+    });
   </script>
 </body>
 </html>
