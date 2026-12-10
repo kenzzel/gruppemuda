@@ -19,24 +19,96 @@
     html.gp-intro-pending body > footer {
       visibility: hidden;
     }
+
+    /* Layar Intro Animasi */
     #site-intro-boot {
       position: fixed;
       inset: 0;
       z-index: 100000;
-      background: #060608;
+      background: radial-gradient(circle at center, #11131d 0%, #060608 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s ease;
+    }
+    #site-intro-boot.is-done {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .gp-intro-badge {
+      width: 72px;
+      height: 72px;
       display: grid;
       place-items: center;
-      color: #c8ff00;
-      font: 700 13px 'JetBrains Mono', monospace;
+      background: #c8ff00;
+      color: #060608;
+      font-size: 36px;
+      font-weight: 900;
+      box-shadow: 6px 6px 0 #7c3aed;
+      animation: gpIntroPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .gp-intro-title {
+      color: #f8fafc;
+      font: 800 22px 'JetBrains Mono', monospace;
       letter-spacing: 3px;
+      animation: gpIntroFadeUp 0.7s 0.15s ease both;
     }
-    #site-intro-boot span {
-      animation: gpBootPulse 1.1s ease-in-out infinite alternate;
+    .gp-intro-sub {
+      color: #94a3b8;
+      font: 600 11px 'JetBrains Mono', monospace;
+      letter-spacing: 2.5px;
+      animation: gpIntroFadeUp 0.7s 0.25s ease both;
     }
-    @keyframes gpBootPulse {
-      from { opacity: 0.45; }
-      to { opacity: 1; }
+    .gp-intro-bar {
+      width: min(240px, 72vw);
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-top: 4px;
     }
+    .gp-intro-bar span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #c8ff00;
+      transform-origin: left;
+      animation: gpIntroLoad 2.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .gp-intro-enter {
+      margin-top: 8px;
+      padding: 10px 20px;
+      background: #c8ff00;
+      color: #060608;
+      border: 0;
+      box-shadow: 4px 4px 0 #7c3aed;
+      font: 800 12px 'JetBrains Mono', monospace;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      animation: gpIntroFadeUp 0.7s 0.35s ease both;
+    }
+    .gp-intro-enter:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #7c3aed;
+    }
+    @keyframes gpIntroPop {
+      from { opacity: 0; transform: scale(0.75) rotate(-6deg); }
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes gpIntroFadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes gpIntroLoad {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
     .home-member-search {
       display: flex;
       margin: 0 0 22px;
@@ -111,7 +183,15 @@
   <script>document.documentElement.classList.add("gp-intro-pending");</script>
 </head>
 <body>
-  <div id="site-intro-boot" aria-label="Memuat intro"><span>GRUP PEMUDA 友</span></div>
+  <!-- Layar Intro Utama -->
+  <div id="site-intro-boot" aria-label="Intro Grup Pemuda">
+    <div class="gp-intro-badge">友</div>
+    <div class="gp-intro-title">GRUP PEMUDA</div>
+    <div class="gp-intro-sub">YOUR PEOPLE • YOUR SPACE • YOUR COMMUNITY</div>
+    <div class="gp-intro-bar"><span></span></div>
+    <button id="gp-intro-enter" class="gp-intro-enter" type="button">MASUK KOMUNITAS ↗</button>
+  </div>
+
   <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
 
   <header class="topbar">
@@ -265,6 +345,8 @@
     import { initInstallButton } from "/pwa.js";
     initInstallButton();
 
+    const introEl = document.getElementById("site-intro-boot");
+    const enterBtn = document.getElementById("gp-intro-enter");
     const audio = document.getElementById("gp-bgm-audio");
     const btn = document.getElementById("gp-bgm-toggle");
     const icon = document.getElementById("gp-bgm-icon");
@@ -289,6 +371,23 @@
         return false;
       }
     }
+
+    function finishIntro(withSound = false) {
+      document.documentElement.classList.remove("gp-intro-pending");
+      if (introEl && !introEl.classList.contains("is-done")) {
+        introEl.classList.add("is-done");
+        setTimeout(() => introEl.remove(), 600);
+      }
+      if (withSound && localStorage.getItem(MUTE_KEY) !== "1") {
+        tryPlay();
+      }
+    }
+
+    // Tombol MASUK KOMUNITAS membuka halaman sekaligus langsung memutar musik
+    enterBtn.addEventListener("click", () => finishIntro(true));
+
+    // Otomatis tutup layar intro setelah 2.3 detik jika tidak diklik manual
+    setTimeout(() => finishIntro(false), 2300);
 
     const onFirstTap = async () => {
       if (localStorage.getItem(MUTE_KEY) === "1") return;
