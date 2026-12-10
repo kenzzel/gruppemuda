@@ -3,28 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#060608">
+  <meta name="theme-color" content="#ff85b3">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon-192.png">
-  <title>— Grup Pemuda`友 | Komunitas</title>
+  <title>— Grup Pemuda`友 | Komunitas Kawaii</title>
   <meta name="description" content="𝗍ᥱmᥙkᥲᥒ k᥆mᥙᥒі𝗍ᥲs ძᥲᥒ grᥙ⍴ ᥕһᥲ𝗍sᥲ⍴⍴ — Grup Pemuda`友.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <style>
-    /* Layar Intro Penuh (Anti-intervensi script lama) */
+    :root {
+      --kw-pink: #ff85b3;
+      --kw-pink-soft: #ffe3ee;
+      --kw-lav: #b892ff;
+      --kw-lav-soft: #efe5ff;
+      --kw-mint: #5ce1b8;
+      --kw-mint-soft: #dcfcf1;
+      --kw-sky: #6ec6ff;
+      --kw-sky-soft: #e0f3ff;
+      --kw-lemon: #ffd166;
+      --kw-lemon-soft: #fff5d6;
+      --kw-ink: #3b2d4d;
+      --kw-muted: #74648a;
+      --kw-card: rgba(255, 255, 255, 0.86);
+      --kw-border: #f3d5ea;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Quicksand', sans-serif !important;
+      color: var(--kw-ink) !important;
+      background:
+        radial-gradient(circle at 12% 14%, #ffd6e7 0%, transparent 38%),
+        radial-gradient(circle at 88% 18%, #e4d4ff 0%, transparent 40%),
+        radial-gradient(circle at 18% 82%, #d2f9ec 0%, transparent 42%),
+        radial-gradient(circle at 86% 85%, #d6efff 0%, transparent 40%),
+        #fff7fb !important;
+      background-attachment: fixed !important;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .brand, .gp-intro-title, .btn {
+      font-family: 'Fredoka', sans-serif !important;
+    }
+
+    /* Layar Intro Kawaii Pastel */
     #gp-splash-intro {
       position: fixed;
       inset: 0;
       z-index: 2147483647;
-      background: radial-gradient(circle at center, #11131d 0%, #060608 75%);
+      background:
+        radial-gradient(circle at 20% 20%, #ffd6e8 0%, transparent 45%),
+        radial-gradient(circle at 80% 30%, #e4d4ff 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, #d3faed 0%, transparent 50%),
+        #fff8fc;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 14px;
       padding: 24px;
       text-align: center;
       transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease;
@@ -36,127 +82,133 @@
       pointer-events: none;
     }
     .gp-intro-badge {
-      width: 78px;
-      height: 78px;
+      width: 86px;
+      height: 86px;
       display: grid;
       place-items: center;
-      background: #c8ff00;
-      color: #060608;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #ff85b3, #b892ff, #6ec6ff);
+      color: #ffffff;
       font-size: 40px;
-      font-weight: 900;
-      box-shadow: 6px 6px 0 #7c3aed;
-      animation: gpIntroPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      font-weight: 700;
+      box-shadow: 0 12px 26px rgba(255, 133, 179, 0.35), 0 0 0 6px #ffffff;
+      animation: gpIntroBounce 1.8s ease-in-out infinite;
     }
     .gp-intro-title {
-      color: #f8fafc;
-      font: 800 22px 'JetBrains Mono', monospace;
-      letter-spacing: 3px;
-      animation: gpIntroFadeUp 0.7s 0.15s ease both;
+      color: var(--kw-ink);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 1px;
     }
     .gp-intro-sub {
-      color: #94a3b8;
-      font: 600 11px 'JetBrains Mono', monospace;
-      letter-spacing: 2.5px;
-      animation: gpIntroFadeUp 0.7s 0.25s ease both;
+      color: var(--kw-muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      background: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--kw-border);
     }
     .gp-intro-progress-wrap {
       width: min(260px, 76vw);
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-top: 6px;
+      gap: 7px;
+      margin-top: 4px;
     }
     .gp-intro-bar {
       width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(200, 255, 0, 0.35);
+      height: 12px;
+      background: #ffffff;
+      border-radius: 999px;
+      border: 2px solid #f4c7e2;
+      padding: 2px;
       overflow: hidden;
     }
     #gp-intro-fill {
       display: block;
       width: 0%;
       height: 100%;
-      background: #c8ff00;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff85b3, #ffd166, #5ce1b8, #6ec6ff, #b892ff);
     }
     #gp-intro-pct {
-      color: #c8ff00;
-      font: 700 11px 'JetBrains Mono', monospace;
-      letter-spacing: 2px;
+      color: #d9538f;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
     }
     .gp-intro-enter {
-      margin-top: 8px;
-      padding: 11px 22px;
-      background: #c8ff00;
-      color: #060608;
-      border: 0;
-      box-shadow: 4px 4px 0 #7c3aed;
-      font: 800 12px 'JetBrains Mono', monospace;
-      letter-spacing: 1.5px;
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff85b3, #b892ff);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(184, 146, 255, 0.35);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
+      transition: transform 0.18s ease;
     }
     .gp-intro-enter:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0 #7c3aed;
+      transform: scale(0.96);
     }
-    @keyframes gpIntroPop {
-      from { opacity: 0; transform: scale(0.75) rotate(-6deg); }
-      to { opacity: 1; transform: scale(1) rotate(0deg); }
-    }
-    @keyframes gpIntroFadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes gpIntroBounce {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
     }
 
-    .home-member-search {
-      display: flex;
-      margin: 0 0 22px;
-      width: 100%;
+    /* Header & Navigasi Pastel */
+    .topbar {
+      background: rgba(255, 255, 255, 0.85) !important;
+      backdrop-filter: blur(14px) !important;
+      border-bottom: 2px solid var(--kw-border) !important;
+      box-shadow: 0 6px 20px rgba(215, 165, 210, 0.16) !important;
     }
-    .home-member-search input {
-      width: 100%;
+    .brand {
+      color: var(--kw-ink) !important;
     }
-    .home-member-search:focus-within {
-      box-shadow: 4px 4px 0 #c8ff00;
+    .brand small {
+      color: #d9538f !important;
     }
-    #home-members[hidden] {
-      display: none !important;
+    .brand-mark {
+      background: linear-gradient(135deg, #ff85b3, #b892ff) !important;
+      color: #ffffff !important;
+      border-radius: 14px !important;
+      box-shadow: 0 4px 10px rgba(255, 133, 179, 0.35) !important;
+      border: 0 !important;
     }
-
-    /* Tombol Musik di Sebelah Menu Garis 3 */
     .topbar-controls {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       margin-left: auto;
     }
-    .gp-nav-bgm {
-      display: inline-flex;
+    .gp-nav-bgm, .nav-toggle {
+      display: inline-flex !important;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
       height: 40px;
-      padding: 0 10px;
-      background: #0a0a0e;
-      border: 2px solid #c8ff00;
-      box-shadow: 3px 3px 0 #c8ff00;
-      color: #c8ff00;
-      font: 700 11px 'JetBrains Mono', monospace;
+      padding: 0 12px;
+      border-radius: 14px !important;
+      background: var(--kw-pink-soft) !important;
+      border: 2px solid #ffc2dc !important;
+      box-shadow: 0 4px 10px rgba(255, 133, 179, 0.18) !important;
+      color: #d9538f !important;
+      font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
-    }
-    .gp-nav-bgm:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 #c8ff00;
     }
     .gp-nav-bgm.is-playing {
-      background: #c8ff00;
-      color: #060608;
-    }
-    .gp-nav-bgm svg {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
+      background: linear-gradient(135deg, #ff85b3, #b892ff) !important;
+      border-color: #ffffff !important;
+      color: #ffffff !important;
     }
     .gp-bgm-bars {
       display: inline-flex;
@@ -167,6 +219,7 @@
     .gp-bgm-bars span {
       width: 2.5px;
       height: 4px;
+      border-radius: 2px;
       background: currentColor;
     }
     .gp-nav-bgm.is-playing .gp-bgm-bars span {
@@ -178,19 +231,190 @@
       from { height: 3px; }
       to { height: 12px; }
     }
+
+    #main-nav {
+      background: rgba(255, 250, 253, 0.96) !important;
+      border-color: var(--kw-border) !important;
+    }
+    #main-nav a {
+      color: var(--kw-ink) !important;
+      border-radius: 12px !important;
+    }
+    #main-nav a:hover {
+      background: var(--kw-pink-soft) !important;
+      color: #d9538f !important;
+    }
+    .nav-admin {
+      background: linear-gradient(135deg, #ffd166, #ff9ebb) !important;
+      color: #3b2d4d !important;
+      border-radius: 14px !important;
+      border: 2px solid #ffffff !important;
+      box-shadow: 0 4px 12px rgba(255, 175, 140, 0.3) !important;
+    }
+
+    /* Hero & Kartu Pastel Warna-Warni */
+    .eyebrow {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 6px;
+      background: var(--kw-lav-soft) !important;
+      color: #7b4ce2 !important;
+      padding: 6px 14px !important;
+      border-radius: 999px !important;
+      border: 1.5px solid #decbff !important;
+    }
+    .eyebrow .dot {
+      background: #ff85b3 !important;
+    }
+    .world-clocks span {
+      background: #ffffff !important;
+      color: var(--kw-ink) !important;
+      border: 1.5px solid var(--kw-sky-soft) !important;
+      border-radius: 999px !important;
+      box-shadow: 0 3px 10px rgba(110, 198, 255, 0.14) !important;
+    }
+    .world-clocks b {
+      color: #2b8cd6 !important;
+    }
+    .hero h1 {
+      color: var(--kw-ink) !important;
+    }
+    .hero h1 span {
+      display: inline-block;
+      background: linear-gradient(135deg, #ff6fa5, #9d6bff, #3ac9a8) !important;
+      -webkit-background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+    .hero p, .muted {
+      color: var(--kw-muted) !important;
+    }
+
+    /* Tombol Kawaii */
+    .btn {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px !important;
+      border: 2px solid #ffffff !important;
+      box-shadow: 0 6px 16px rgba(184, 146, 255, 0.22) !important;
+      transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+    }
+    .btn:hover {
+      transform: translateY(-2px) !important;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #ff85b3, #b892ff) !important;
+      color: #ffffff !important;
+    }
+    .btn.secondary {
+      background: #ffffff !important;
+      color: var(--kw-ink) !important;
+      border: 2px solid var(--kw-border) !important;
+    }
+
+    /* Statistik Warna-Warni */
+    .hero-stats > div {
+      border-radius: 22px !important;
+      border: 2px solid #ffffff !important;
+      box-shadow: 0 8px 20px rgba(180, 150, 200, 0.14) !important;
+    }
+    .hero-stats > div:nth-child(1) {
+      background: var(--kw-pink-soft) !important;
+    }
+    .hero-stats > div:nth-child(1) strong { color: #d94688 !important; }
+    .hero-stats > div:nth-child(2) {
+      background: var(--kw-mint-soft) !important;
+    }
+    .hero-stats > div:nth-child(2) strong { color: #199e77 !important; }
+    .hero-stats > div:nth-child(3) {
+      background: var(--kw-sky-soft) !important;
+    }
+    .hero-stats > div:nth-child(3) strong { color: #2484cc !important; }
+    .hero-stats span {
+      color: var(--kw-ink) !important;
+    }
+
+    /* Panel, Input, dan Aturan Warna-Warni */
+    .panel, .group-card, .empty {
+      background: var(--kw-card) !important;
+      backdrop-filter: blur(10px) !important;
+      border: 2px solid #ffffff !important;
+      border-radius: 24px !important;
+      box-shadow: 0 10px 26px rgba(195, 160, 215, 0.16) !important;
+      color: var(--kw-ink) !important;
+    }
+    .search, input, textarea {
+      background: #ffffff !important;
+      color: var(--kw-ink) !important;
+      border: 2px solid var(--kw-border) !important;
+      border-radius: 18px !important;
+      box-shadow: none !important;
+    }
+    .search:focus, input:focus, textarea:focus {
+      outline: none !important;
+      border-color: var(--kw-pink) !important;
+      box-shadow: 0 0 0 4px var(--kw-pink-soft) !important;
+    }
+    .home-member-search {
+      display: flex;
+      margin: 0 0 22px;
+      width: 100%;
+    }
+    .home-member-search input {
+      width: 100%;
+    }
+    #home-members[hidden] {
+      display: none !important;
+    }
+    .note {
+      background: var(--kw-lemon-soft) !important;
+      color: #8a6414 !important;
+      border: 2px solid #ffe59e !important;
+      border-radius: 18px !important;
+    }
+
+    /* 4 Kartu Aturan dengan Warna Pastel Berbeda */
+    .rules-grid article:nth-child(1) { background: var(--kw-pink-soft) !important; }
+    .rules-grid article:nth-child(2) { background: var(--kw-lav-soft) !important; }
+    .rules-grid article:nth-child(3) { background: var(--kw-mint-soft) !important; }
+    .rules-grid article:nth-child(4) { background: var(--kw-sky-soft) !important; }
+    .rules-grid article h3 { color: var(--kw-ink) !important; }
+
+    .kw-svg-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: #ffffff;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .footer {
+      background: rgba(255, 255, 255, 0.8) !important;
+      border-top: 2px solid var(--kw-border) !important;
+      color: var(--kw-muted) !important;
+    }
   </style>
 </head>
 <body>
-  <!-- Layar Intro Utama -->
+  <!-- Layar Intro Kawaii -->
   <div id="gp-splash-intro" aria-label="Intro Grup Pemuda">
     <div class="gp-intro-badge">友</div>
-    <div class="gp-intro-title">GRUP PEMUDA</div>
+    <div class="gp-intro-title">GRUP PEMUDA ✦</div>
     <div class="gp-intro-sub">YOUR PEOPLE • YOUR SPACE • YOUR COMMUNITY</div>
     <div class="gp-intro-progress-wrap">
       <div class="gp-intro-bar"><span id="gp-intro-fill"></span></div>
       <div id="gp-intro-pct">LOADING 0%</div>
     </div>
-    <button id="gp-intro-enter" class="gp-intro-enter" type="button">MASUK KOMUNITAS ↗</button>
+    <button id="gp-intro-enter" class="gp-intro-enter" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.8L22 9.5l-5.5 4.7 1.7 7.1L12 17.5l-6.2 3.8 1.7-7.1L2 9.5l7.4-.7L12 2z"/></svg>
+      MASUK KOMUNITAS
+    </button>
   </div>
 
   <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
@@ -198,27 +422,56 @@
   <header class="topbar">
     <a class="brand" href="/">
       <span class="brand-mark">友</span>
-      <span>— Grup Pemuda<small>COMMUNITY HUB</small></span>
+      <span>— Grup Pemuda<small>KAWAII COMMUNITY HUB</small></span>
     </a>
 
     <div class="topbar-controls">
       <button id="gp-bgm-toggle" class="gp-nav-bgm" type="button" aria-label="Putar atau jeda musik" title="Musik Latar">
-        <svg id="gp-bgm-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <svg id="gp-bgm-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         <span class="gp-bgm-bars" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Buka menu" aria-expanded="false">☰</button>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Buka menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
     </div>
 
     <nav id="main-nav">
-      <a href="#grup">🄶🅁🅄🄿</a>
-      <a href="/channels.html">🄲🄷🄰🄽🄽🄴🄻</a>
-      <a href="/game.html">🎮 🄰🅁🄲🄰🄳🄴</a>
-      <a href="/leaderboard.html">🏆 🄻🄴🄰🄳🄴🅁🄱🄾🄰🅁🄳</a>
-      <a href="/saldo.html">💰 🅂🄷🄾🄿</a>
-      <a href="#intro">🄸🄽🅃🅁🄾</a>
-      <a href="/register.html">🄳🄰🄵🅃🄰🅁 🄼🄴🄼🄱🄴🅁</a>
-      <a href="/members.html">🄼🄴🄼🄱🄴🅁 🅃🄴🅁🄳🄰🄵🅃🄰🅁</a>
-      <a href="/member.html">🄳🄰🅂🄷🄱🄾🄰🅁🄳 🄼🄴🄼🄱🄴🅁</a>
+      <a href="#grup">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff6fa5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        🄶🅁🅄🄿
+      </a>
+      <a href="/channels.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9d6bff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        🄲🄷🄰🄽🄽🄴🄻
+      </a>
+      <a href="/game.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#199e77" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="6"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+        🄰🅁🄲🄰🄳🄴
+      </a>
+      <a href="/leaderboard.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e09f1f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        🄻🄴🄰🄳🄴🅁🄱🄾🄰🅁🄳
+      </a>
+      <a href="/saldo.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2484cc" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        🅂🄷🄾🄿
+      </a>
+      <a href="#intro">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff6fa5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        🄸🄽🅃🅁🄾
+      </a>
+      <a href="/register.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9d6bff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        🄳🄰🄵🅃🄰🅁 🄼🄴🄼🄱🄴🅁
+      </a>
+      <a href="/members.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#199e77" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+        🄼🄴🄼🄱🄴🅁 🅃🄴🅁🄳🄰🄵🅃🄰🅁
+      </a>
+      <a href="/member.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2484cc" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>
+        🄳🄰🅂🄷🄱🄾🄰🅁🄳 🄼🄴🄼🄱🄴🅁
+      </a>
       <a class="nav-admin" href="/admin.html">𝕆𝕎ℕ𝔼ℝ</a>
     </nav>
     <a class="nav-admin nav-owner-outside" href="/admin.html">𝕆𝕎ℕ𝔼ℝ</a>
@@ -229,7 +482,10 @@
   <main>
     <section class="hero wrap" id="home-hero">
       <div class="hero-topline">
-        <div class="eyebrow"><span class="dot"></span> YOUR PEOPLE • YOUR SPACE • YOUR COMMUNITY</div>
+        <div class="eyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#ff6fa5"><path d="M12 2l2.4 6.5L21 9.2l-5 4.4 1.5 6.6L12 16.7l-5.5 3.5L8 13.6 3 9.2l6.6-.7L12 2z"/></svg>
+          YOUR PEOPLE • YOUR SPACE • YOUR COMMUNITY
+        </div>
         <div class="world-clocks" aria-label="Waktu Indonesia">
           <span>WIB <b id="clock-wib">--:--:--</b></span>
           <span>WITA <b id="clock-wita">--:--:--</b></span>
@@ -239,22 +495,46 @@
       <h1>Temukan ruangmu. <span>Bangun ceritamu.</span></h1>
       <p>Tempat berkumpulnya para pencari teman, pecinta hobi, dan jiwa-jiwa satu frekuensi. Temukan grupmu, kenalan baru, dan tumbuh bersama.</p>
       <div class="hero-actions">
-        <a class="btn primary" href="#grup">𝙅𝙀𝙇𝘼𝙅𝘼𝙃𝙄 𝙆𝙊𝙈𝙐𝙉𝙄𝙏𝘼𝙎 ↗</a>
-        <a class="btn secondary" href="/game.html">🎮 𝘼𝙉𝙄𝙈𝙀 𝘼𝙍𝘾𝘼𝘿𝙀 ↗</a>
-        <a class="btn secondary" href="/register.html">𝙂𝘼𝘽𝙐𝙉𝙂 𝙎𝙀𝙆𝘼𝙍𝘼𝙉𝙂 ↗</a>
-        <button id="pwa-install-btn" class="btn secondary hidden" type="button">📲 𝙄𝙉𝙎𝙏𝘼𝙇𝙇 𝘼𝙋𝙇𝙄𝙆𝘼𝙎𝙄</button>
+        <a class="btn primary" href="#grup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          𝙅𝙀𝙇𝘼𝙅𝘼𝙃𝙄 𝙆𝙊𝙈𝙐𝙉𝙄𝙏𝘼𝙎
+        </a>
+        <a class="btn secondary" href="/game.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9d6bff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="6"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+          𝘼𝙉𝙄𝙈𝙀 𝘼𝙍𝘾𝘼𝘿𝙀
+        </a>
+        <a class="btn secondary" href="/register.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6fa5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          𝙂𝘼𝘽𝙐𝙉𝙂 𝙎𝙀𝙆𝘼𝙍𝘼𝙉𝙂
+        </a>
+        <button id="pwa-install-btn" class="btn secondary hidden" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#199e77" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          𝙄𝙉𝙎𝙏𝘼𝙇𝙇 𝘼𝙋𝙇𝙄𝙆𝘼𝙎𝙄
+        </button>
       </div>
       <div class="hero-stats">
-        <div><strong id="visitor-count">—</strong><span>𝙿𝙴𝙽𝙶𝚄𝙽𝙹𝚄𝙽𝙶</span></div>
-        <div><strong id="member-count">—</strong><span>𝙼𝙴𝙼𝙱𝙴𝚁 𝚃𝙴𝚁𝙳𝙰𝙵𝚃𝙰𝚁</span></div>
-        <div><strong id="group-count">—</strong><span>𝙺𝙾𝙼𝚄𝙽𝙸𝚃𝙰𝚂 𝚃𝙴𝚁𝙳𝙰𝙵𝚃𝙰𝚁</span></div>
+        <div>
+          <strong id="visitor-count">—</strong>
+          <span>𝙿𝙴𝙽𝙶𝚄𝙽𝙹𝚄𝙽𝙶</span>
+        </div>
+        <div>
+          <strong id="member-count">—</strong>
+          <span>𝙼𝙴𝙼𝙱𝙴𝚁 𝚃𝙴𝚁𝙳𝙰𝙵𝚃𝙰𝚁</span>
+        </div>
+        <div>
+          <strong id="group-count">—</strong>
+          <span>𝙺𝙾𝙼𝚄𝙽𝙸𝚃𝙰𝚂 𝚃𝙴𝚁𝙳𝙰𝙵𝚃𝙰𝚁</span>
+        </div>
       </div>
     </section>
 
     <section id="grup" class="section wrap">
       <div class="section-heading">
         <div>
-          <div class="eyebrow">DISCOVER</div>
+          <div class="eyebrow">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>
+            DISCOVER
+          </div>
           <h2>Jelajahi grup</h2>
           <p class="muted">Pilih komunitas yang sesuai dengan minatmu.</p>
         </div>
@@ -265,12 +545,17 @@
 
     <section id="member-community" class="section wrap">
       <label class="members-search-wrap home-member-search">
-        <span>⌕</span>
+        <span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6fa5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
         <input id="home-member-search" class="search" placeholder="Cari member berdasarkan nama atau User ID 8 digit…" aria-label="Cari member berdasarkan nama atau User ID">
       </label>
       <div class="section-heading">
         <div>
-          <div class="eyebrow">MEET THE COMMUNITY</div>
+          <div class="eyebrow">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="#ff6fa5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            MEET THE COMMUNITY
+          </div>
           <h2>Kenalan dulu, yuk.</h2>
           <p class="muted">Cari member berdasarkan nama atau User ID. Daftar member hanya tampil setelah kamu melakukan pencarian.</p>
         </div>
@@ -285,7 +570,10 @@
     <section id="intro" class="section wrap">
       <div class="intro-layout">
         <div>
-          <div class="eyebrow">MEET THE COMMUNITY</div>
+          <div class="eyebrow">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.5L21 9.2l-5 4.4 1.5 6.6L12 16.7l-5.5 3.5L8 13.6 3 9.2l6.6-.7L12 2z"/></svg>
+            MEET THE COMMUNITY
+          </div>
           <h2>Kenalan dulu, yuk.</h2>
           <p class="muted">Isi intro singkat agar member lain bisa mengenalmu. Jangan masukkan kata sandi atau informasi pribadi yang sensitif.</p>
           <div class="note">Intro akan dikirim untuk ditinjau Owner sebelum ditampilkan secara publik.</div>
@@ -294,20 +582,50 @@
           <label>Nama panggilan<input name="nickname" required maxlength="40" placeholder="Nama panggilan"></label>
           <label>Minat komunitas<input name="interest" required maxlength="80" placeholder="Anime, gaming, musik..."></label>
           <label>Perkenalan<textarea name="bio" required maxlength="400" rows="4" placeholder="Ceritakan sedikit tentang dirimu"></textarea></label>
-          <button class="btn primary" type="submit">Kirim Intro ↗</button>
+          <button class="btn primary" type="submit">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Kirim Intro
+          </button>
           <p id="intro-status" class="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
 
     <section id="aturan" class="section wrap">
-      <div class="eyebrow">COMMUNITY GUIDELINES</div>
+      <div class="eyebrow">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        COMMUNITY GUIDELINES
+      </div>
       <h2>Aturan komunitas</h2>
       <div class="rules-grid">
-        <article class="panel"><span>01</span><h3>Saling menghormati</h3><p class="muted">Jaga bahasa dan hormati perbedaan pendapat.</p></article>
-        <article class="panel"><span>02</span><h3>Hindari spam</h3><p class="muted">Jangan mengirim promosi, tautan, atau pesan berulang tanpa izin.</p></article>
-        <article class="panel"><span>03</span><h3>Jaga privasi</h3><p class="muted">Jangan membagikan nomor, foto, atau pesan orang lain tanpa persetujuan.</p></article>
-        <article class="panel"><span>04</span><h3>Ikuti admin</h3><p class="muted">Patuhi aturan grup WhatsApp dan arahan admin komunitas.</p></article>
+        <article class="panel">
+          <div class="kw-svg-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#ff6fa5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <h3>Saling menghormati</h3>
+          <p class="muted">Jaga bahasa dan hormati perbedaan pendapat.</p>
+        </article>
+        <article class="panel">
+          <div class="kw-svg-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9d6bff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          </div>
+          <h3>Hindari spam</h3>
+          <p class="muted">Jangan mengirim promosi, tautan, atau pesan berulang tanpa izin.</p>
+        </article>
+        <article class="panel">
+          <div class="kw-svg-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#199e77" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>Jaga privasi</h3>
+          <p class="muted">Jangan membagikan nomor, foto, atau pesan orang lain tanpa persetujuan.</p>
+        </article>
+        <article class="panel">
+          <div class="kw-svg-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#2484cc"><path d="M12 2l2.4 6.5L21 9.2l-5 4.4 1.5 6.6L12 16.7l-5.5 3.5L8 13.6 3 9.2l6.6-.7L12 2z"/></svg>
+          </div>
+          <h3>Ikuti admin</h3>
+          <p class="muted">Patuhi aturan grup WhatsApp dan arahan admin komunitas.</p>
+        </article>
       </div>
     </section>
   </main>
@@ -315,7 +633,7 @@
   <footer class="footer">
     <div class="wrap footer-inner">
       <span>© <span id="year"></span> — Grup Pemuda`友</span>
-      <span>Dibangun untuk komunitas.</span>
+      <span>Dibangun penuh warna untuk komunitas.</span>
     </div>
   </footer>
 
@@ -361,8 +679,8 @@
     function syncBgmUI(playing) {
       btn.classList.toggle("is-playing", playing);
       icon.innerHTML = playing
-        ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
-        : '<polygon points="6 4 20 12 6 20 6 4"/>';
+        ? '<rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/>'
+        : '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>';
     }
 
     function playNow() {
@@ -409,7 +727,6 @@
       }
     }
 
-    // Animasi loading bertahap 0% -> 100% selama 3.6 detik + jeda 0.3 detik sebelum masuk
     const DURATION = 3600;
     const startTime = performance.now();
     function tickIntro(now) {
