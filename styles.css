@@ -2562,3 +2562,56 @@ html.has-global-background-image body {
     grid-template-columns: 1fr;
   }
 }
+/* ==========================================================================
+   FIX FOTO PROFIL MEMBER (members.html & Modal Profil)
+   ========================================================================== */
+.public-member-avatar,
+.member-avatar {
+  position: relative;
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  max-width: 52px !important;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #14141d;
+  border: 1.5px solid var(--accent);
+}
+
+/* Pastikan gambar di dalam avatar selalu terpotong kotak rapi (tidak meluber ke bawah) */
+.public-member-avatar img,
+.member-avatar img,
+.public-profile-avatar img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  display: block;
+}
+
+/* Jika avatar memakai border anime, gambar fotonya tetap ter-clip kotak sementara border ::after tetap tampil utuh */
+.public-member-avatar.has-avatar-frame,
+.member-avatar.has-avatar-frame {
+  overflow: visible !important;
+}
+
+.public-member-avatar.has-avatar-frame img,
+.member-avatar.has-avatar-frame img {
+  border-radius: 0;
+  clip-path: inset(0);
+}
+
+/* Perapian titik indikator online/offline di pojok avatar */
+.public-member-avatar .status-dot,
+.member-avatar .status-dot {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 11px;
+  height: 11px;
+  z-index: 10;
+}
