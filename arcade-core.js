@@ -473,7 +473,7 @@ export function drawAnimeCharacter(ctx, char, x, y, opts = {}) {
 }
 
 // ============================================================================
-// AKUN & KLAIM REWARD GAME (UNLIMITED / TANPA BATAS HARIAN)
+// AKUN & KLAIM REWARD GAME VIA RPC (UNLIMITED / TANPA BATAS HARIAN)
 // ============================================================================
 export async function getArcadeAccountState() {
   if (!db) {
@@ -497,10 +497,6 @@ export async function getArcadeAccountState() {
   };
 }
 
-/**
- * Klaim reward setiap kali bermain (+20 Poin & +35 Saldo) TANPA LIMIT HARIAN.
- * Otomatis menambah poin level di staff_profiles dan saldo belanja di member_wallets.
- */
 export async function claimArcadeReward(gameId = "arcade", score = 0) {
   if (!db) {
     return { ok: false, message: "Database belum terhubung." };
@@ -510,56 +506,22 @@ export async function claimArcadeReward(gameId = "arcade", score = 0) {
     return { ok: false, message: "Login dulu di Dashboard Member untuk menerima reward!" };
   }
 
-  const rewardPoints = 20;
-  const rewardSaldo = 35;
-
   try {
-    // 1. Ambil poin & saldo saat ini
-    const [{ data: profile }, { data: wallet }] = await Promise.all([
-      db.from("staff_profiles").select("points").eq("user_id", user.id).maybeSingle(),
-      db.from("member_wallets").select("balance").eq("user_id", user.id).maybeSingle()
-    ]);
-
-    const currentPoints = Math.max(0, Number(profile?.points) || 0);
-    const currentBalance = Math.max(0, Number(wallet?.balance) || 0);
-
-    const nextPoints = currentPoints + rewardPoints;
-    const nextBalance = currentBalance + rewardSaldo;
-
-    // 2. Tambahkan +20 Poin Level
-    const { error: ptErr } = await db
-      .from("staff_profiles")
-      .update({ points: nextPoints })
-      .eq("user_id", user.id);
-
-    if (ptErr) throw ptErr;
-
-    // 3. Tambahkan +35 Saldo Toko (upsert jika wallet belum ada)
-    const { error: walErr } = await db
-      .from("member_wallets")
-      .upsert(
-        { user_id: user.id, balance: nextBalance },
-        { onConflict: "user_id" }
-      );
-
-    if (walErr) throw walErr;
-
-    // 4. Catat riwayat transaksi saldo
-    await db.from("wallet_transactions").insert({
-      user_id: user.id,
-      amount: rewardSaldo,
-      balance_after: nextBalance,
-      note: `Reward Anime Arcade (${gameId} • Skor ${score})`
+    const { data, error } = await db.rpc("arcade_claim_reward", {
+      p_game: String(gameId),
+      p_score: Math.floor(Number(score) || 0)
     });
+
+    if (error) throw error;
 
     SFX.powerup();
     return {
       ok: true,
-      pointsAdded: rewardPoints,
-      saldoAdded: rewardSaldo,
-      totalPoints: nextPoints,
-      totalBalance: nextBalance,
-      message: `Selamat! +${rewardPoints} Poin & +${rewardSaldo} Saldo berhasil masuk (Unlimited)!`
+      pointsAdded: data?.points_added ?? 20,
+      saldoAdded: data?.saldo_added ?? 35,
+      totalPoints: data?.points ?? 0,
+      totalBalance: data?.balance ?? 0,
+      message: `Selamat! +20 Poin & +35 Saldo berhasil masuk! (Saldo: ${data?.balance ?? "-"})`
     };
   } catch (err) {
     return {
