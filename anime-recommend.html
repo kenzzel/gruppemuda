@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <meta name="theme-color" content="#070709">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <title>Rekomendasi Anime Komunitas — Grup Pemuda`友</title>
+  <meta name="description" content="Bagikan dan temukan rekomendasi anime terbaik dari member Grup Pemuda`友 dengan poster otomatis.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .anime-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Kotak Pratinjau Poster Otomatis saat Mengetik */
+    .anime-live-preview {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 12px;
+      background: #0a0a0f;
+      border: 1.5px dashed var(--accent);
+      min-height: 112px;
+    }
+    .anime-live-preview img {
+      width: 68px;
+      height: 94px;
+      object-fit: cover;
+      border: 1.5px solid var(--line);
+      flex-shrink: 0;
+      background: #14141d;
+    }
+    .anime-preview-placeholder {
+      width: 68px;
+      height: 94px;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid var(--line-dim);
+      background: #14141d;
+      color: var(--accent);
+      font: 800 11px 'JetBrains Mono', monospace;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .anime-preview-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .anime-preview-info strong {
+      display: block;
+      font-size: 14px;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .anime-preview-info small {
+      display: block;
+      font: 700 10px 'JetBrains Mono', monospace;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .anime-preview-info p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Dropdown Saran Judul Anime */
+    .anime-suggest-list {
+      display: grid;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .anime-suggest-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 7px 10px;
+      background: #111118;
+      border: 1px solid var(--line-dim);
+      color: #f4f4f6;
+      text-align: left;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .anime-suggest-item:hover {
+      border-color: var(--accent);
+      background: #181822;
+    }
+    .anime-suggest-item img {
+      width: 30px;
+      height: 42px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    /* Grid Kartu Rekomendasi Anime */
+    .anime-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+      gap: 18px;
+    }
+
+    .anime-card {
+      border: 1.5px solid var(--line-dim);
+      background: var(--panel);
+      box-shadow: 4px 4px 0 var(--accent);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .anime-card:hover {
+      transform: translate(-2px, -2px);
+      border-color: var(--accent);
+      box-shadow: 6px 6px 0 #ffffff;
+    }
+
+    .anime-poster-wrap {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      background: #0b0b10;
+      border-bottom: 1.5px solid var(--line-dim);
+      overflow: hidden;
+    }
+    .anime-poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .anime-score-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 9px;
+      background: rgba(7, 7, 9, 0.9);
+      border: 1.5px solid var(--accent);
+      color: #ffffff;
+      font: 800 11px 'JetBrains Mono', monospace;
+      box-shadow: 2px 2px 0 var(--accent);
+    }
+    .anime-ep-pill {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      padding: 4px 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font: 800 10px 'JetBrains Mono', monospace;
+    }
+
+    .anime-card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .anime-card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+    .anime-genres {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .anime-genres span {
+      font: 700 10px 'JetBrains Mono', monospace;
+      padding: 3px 7px;
+      background: rgba(255, 42, 75, 0.14);
+      border: 1px solid rgba(255, 42, 75, 0.4);
+      color: #ff758c;
+    }
+    .anime-reason {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #d1d5db;
+      background: #0a0a0f;
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+    }
+    .anime-card-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font: 700 11px 'JetBrains Mono', monospace;
+      color: var(--muted);
+    }
+    .vote-btn {
+      padding: 6px 10px !important;
+      font-size: 11px !important;
+      background: #14141d !important;
+      border: 1.5px solid var(--accent) !important;
+      box-shadow: 2px 2px 0 var(--accent) !important;
+      color: #ffffff !important;
+    }
+    .vote-btn.voted {
+      background: var(--accent) !important;
+      border-color: #ffffff !important;
+      box-shadow: 2px 2px 0 #ffffff !important;
+    }
+
+    @media (max-width: 860px) {
+      .anime-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">友</span>
+      <span>— Grup Pemuda<small>ANIME NOIR WATCHLIST</small></span>
+    </a>
+
+    <div class="topbar-controls">
+      <button id="gp-bgm-toggle" class="gp-nav-bgm" type="button" aria-label="Putar atau jeda musik" title="Musik Latar">
+        <svg id="gp-bgm-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span class="gp-bgm-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Buka menu" aria-expanded="false">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+
+    <nav id="main-nav">
+      <a href="/">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        🄱🄴🅁🄰🄽🄳🄰
+      </a>
+      <a href="/anime-recommend.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        🄰🄽🄸🄼🄴 🄻🄸🅂🅃
+      </a>
+      <a href="/gamer-hub.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+        🄶🄰🄼🄴🅁 🄷🅄🄱
+      </a>
+      <a href="/channels.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        🄲🄷🄰🄽🄽🄴🄻
+      </a>
+      <a href="/game.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.2"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>
+        🄰🅁🄲🄰🄳🄴
+      </a>
+      <a href="/members.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+        🄼🄴🄼🄱🄴🅁
+      </a>
+      <a class="nav-admin" href="/admin.html">𝕆𝕎ℕ𝔼ℝ</a>
+    </nav>
+    <a class="nav-admin nav-owner-outside" href="/admin.html">𝕆𝕎ℕ𝔼ℝ</a>
+  </header>
+
+  <audio id="gp-bgm-audio" src="https://files.catbox.moe/wg78zg.m4a" loop preload="auto"></audio>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero-topline">
+        <div class="eyebrow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#ff2a4b"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>
+          AUTO POSTER • COMMUNITY WATCHLIST • ANIME NOIR
+        </div>
+      </div>
+      <h1>Rekomendasi <span>Anime</span> Komunitas</h1>
+      <p>Punya anime bagus yang wajib ditonton member lain? Tulis saja judul animenya di bawah—poster gambar, skor, dan info episodenya akan langsung muncul otomatis!</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#form-rekomendasi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          𝗧𝗔𝗠𝗕𝗔𝗛 𝗥𝗘𝗞𝗢𝗠𝗘𝗡𝗗𝗔𝗦𝗜
+        </a>
+        <a class="btn secondary" href="#daftar-anime">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          𝗟𝗜𝗛𝗔𝗧 𝗪𝗔𝗧𝗖𝗛𝗟𝗜𝗦𝗧
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div><strong id="stat-anime-total">0</strong><span>𝙰𝙽𝙸𝙼𝙴 𝙳𝙸𝚁𝙴𝙺𝙾𝙼𝙴𝙽𝙳𝙰𝚂𝙸𝙺𝙰𝙽</span></div>
+        <div><strong id="stat-anime-votes">0</strong><span>𝚃𝙾𝚃𝙰𝙻 𝚅𝙾𝚃𝙴 𝚆𝙰𝙹𝙸𝙱 𝚃𝙾𝙽𝚃𝙾𝙽</span></div>
+        <div><strong id="stat-anime-top">—</strong><span>𝙿𝙰𝙻𝙸𝙽𝙶 𝙳𝙸𝚁𝙴𝙺𝙾𝙼𝙴𝙽𝙳𝙰𝚂𝙸𝙺𝙰𝙽</span></div>
+      </div>
+    </section>
+
+    <section id="form-rekomendasi" class="section wrap">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">AUTO-FETCH POSTER</div>
+          <h2>Bagikan Anime Wajib Tonton</h2>
+          <p class="muted">Ketik nama anime, tunggu 1 detik, lalu pilih hasil yang muncul agar gambar otomatis terpasang.</p>
+        </div>
+        <input id="anime-list-search" class="search" placeholder="Cari anime di daftar member..." aria-label="Cari rekomendasi anime">
+      </div>
+
+      <div class="anime-layout">
+        <!-- Form Input Rekomendasi dengan Auto Poster -->
+        <form id="anime-rec-form" class="panel form-grid">
+          <h3>Buat Rekomendasi Baru</h3>
+          <label>Nama Member (Perekomendasi)
+            <input name="recommender" required maxlength="35" placeholder="Contoh: Kenzzel / Alya">
+          </label>
+          <label>Nama / Judul Anime
+            <input id="anime-title-input" name="animeTitle" required maxlength="80" autocomplete="off" placeholder="Ketik judul anime, misal: Frieren, Oshi no Ko...">
+          </label>
+
+          <!-- Pilihan Judul dari API Otomatis -->
+          <div id="anime-suggestions" class="anime-suggest-list" hidden></div>
+
+          <!-- Kartu Pratinjau Gambar Otomatis -->
+          <div class="anime-live-preview" id="anime-live-preview">
+            <div class="anime-preview-placeholder" id="preview-placeholder">POSTER<br>AUTO</div>
+            <img id="preview-img" src="" alt="Poster Anime" hidden>
+            <div class="anime-preview-info">
+              <strong id="preview-title">Ketik judul anime di atas</strong>
+              <small id="preview-meta">Gambar akan muncul otomatis</small>
+              <p id="preview-genres">Genre &amp; skor akan terisi otomatis saat judul ditemukan.</p>
+            </div>
+          </div>
+
+          <label>Kenapa Member Lain Wajib Nonton?
+            <textarea name="reason" required rows="3" maxlength="260" placeholder="Ceritakan serunya! Misal: Animasi pertarungannya gila banget, plot twist tiap episode, cocok ditonton pas santai."></textarea>
+          </label>
+
+          <button class="btn primary" type="submit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Posting Rekomendasi Anime
+          </button>
+          <p id="anime-form-status" class="status" aria-live="polite"></p>
+        </form>
+
+        <!-- Daftar Kartu Rekomendasi Anime -->
+        <div id="daftar-anime">
+          <div id="anime-rec-grid" class="anime-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> — Grup Pemuda`友 • Anime Noir Watchlist</span>
+      <span>Poster otomatis didukung oleh MyAnimeList (Jikan).</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/site-background.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Mobile Nav Toggle
+    const navToggle = document.getElementById("nav-toggle");
+    const mainNav = document.getElementById("main-nav");
+    const navBackdrop = document.getElementById("nav-backdrop");
+    if (navToggle && mainNav && navBackdrop) {
+      const toggleNav = (open) => {
+        mainNav.classList.toggle("is-open", open);
+        navBackdrop.classList.toggle("is-open", open);
+        navToggle.setAttribute("aria-expanded", String(open));
+      };
+      navToggle.addEventListener("click", () => toggleNav(!mainNav.classList.contains("is-open")));
+      navBackdrop.addEventListener("click", () => toggleNav(false));
+    }
+
+    // BGM Control
+    const audio = document.getElementById("gp-bgm-audio");
+    const bgmBtn = document.getElementById("gp-bgm-toggle");
+    const bgmIcon = document.getElementById("gp-bgm-icon");
+    if (audio && bgmBtn) {
+      audio.volume = 0.5;
+      bgmBtn.addEventListener("click", () => {
+        if (audio.paused) {
+          audio.play().then(() => {
+            bgmBtn.classList.add("is-playing");
+            bgmIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+          }).catch(() => {});
+        } else {
+          audio.pause();
+          bgmBtn.classList.remove("is-playing");
+          bgmIcon.innerHTML = '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>';
+        }
+      });
+    }
+
+    // Penyimpanan & Data Awal
+    const STORAGE_ANIME = "gp_anime_recommendations_v1";
+    const STORAGE_VOTED = "gp_anime_voted_ids_v1";
+
+    const defaultAnimeList = [
+      {
+        id: "ani-1",
+        recommender: "Admin Pemuda",
+        title: "Sousou no Frieren",
+        image: "https://cdn.myanimelist.net/images/anime/1015/138006l.jpg",
+        score: "9.32",
+        episodes: "28 Eps",
+        genres: ["Adventure", "Drama", "Fantasy"],
+        reason: "Ceritanya tenang tapi emosional banget, animasi sihirnya juga kelas atas. Wajib masuk watchlist!",
+        votes: 14
+      },
+      {
+        id: "ani-2",
+        recommender: "Kurogane",
+        title: "86: Eighty-Six",
+        image: "https://cdn.myanimelist.net/images/anime/1987/117507l.jpg",
+        score: "8.72",
+        episodes: "23 Eps",
+        genres: ["Action", "Drama", "Sci-Fi"],
+        reason: "Vibe Anime Noir & mecha yang kelam, soundtrack Sawano Hiroyuki bikin merinding dari awal sampai tamat.",
+        votes: 11
+      }
+    ];
+
+    let animeList = JSON.parse(localStorage.getItem(STORAGE_ANIME) || "null") || defaultAnimeList;
+    let votedSet = new Set(JSON.parse(localStorage.getItem(STORAGE_VOTED) || "[]"));
+    let filterText = "";
+
+    // State anime hasil fetch otomatis
+    let selectedAnimeData = {
+      title: "",
+      image: "",
+      score: "",
+      episodes: "",
+      genres: []
+    };
+
+    function saveAnime() {
+      localStorage.setItem(STORAGE_ANIME, JSON.stringify(animeList));
+      localStorage.setItem(STORAGE_VOTED, JSON.stringify([...votedSet]));
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // Pencarian Otomatis Gambar & Detail Anime via Jikan API (MyAnimeList)
+    const titleInput = document.getElementById("anime-title-input");
+    const suggestBox = document.getElementById("anime-suggestions");
+    const previewImg = document.getElementById("preview-img");
+    const previewPlaceholder = document.getElementById("preview-placeholder");
+    const previewTitle = document.getElementById("preview-title");
+    const previewMeta = document.getElementById("preview-meta");
+    const previewGenres = document.getElementById("preview-genres");
+
+    function applyAnimePreview(item) {
+      const imgUrl = item.images?.jpg?.large_image_url || item.images?.jpg?.image_url || "";
+      const genres = (item.genres || []).slice(0, 3).map(g => g.name);
+      const score = item.score ? `★ ${item.score}` : "★ N/A";
+      const eps = item.episodes ? `${item.episodes} Eps` : "Ongoing / Movie";
+
+      selectedAnimeData = {
+        title: item.title,
+        image: imgUrl,
+        score: item.score ? String(item.score) : "N/A",
+        episodes: eps,
+        genres
+      };
+
+      titleInput.value = item.title;
+      previewTitle.textContent = item.title;
+      previewMeta.textContent = `${score} • ${eps}`;
+      previewGenres.textContent = genres.length ? `Genre: ${genres.join(", ")}` : "Poster resmi ditemukan";
+
+      if (imgUrl) {
+        previewImg.src = imgUrl;
+        previewImg.hidden = false;
+        previewPlaceholder.hidden = true;
+      }
+    }
+
+    let searchTimer = null;
+    titleInput.addEventListener("input", () => {
+      const q = titleInput.value.trim();
+      selectedAnimeData = { title: q, image: "", score: "N/A", episodes: "Anime", genres: [] };
+
+      clearTimeout(searchTimer);
+      if (q.length < 2) {
+        suggestBox.hidden = true;
+        previewImg.hidden = true;
+        previewPlaceholder.hidden = false;
+        previewTitle.textContent = "Ketik judul anime di atas";
+        previewMeta.textContent = "Gambar akan muncul otomatis";
+        previewGenres.textContent = "Genre & skor akan terisi otomatis saat judul ditemukan.";
+        return;
+      }
+
+      previewTitle.textContent = q;
+      previewMeta.textContent = "Mencari poster anime otomatis...";
+
+      searchTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(q)}&limit=4&sfw=true`);
+          const json = await res.json();
+          const results = json.data || [];
+
+          if (!results.length) {
+            previewMeta.textContent = "Poster tidak ditemukan, tetap bisa diposting.";
+            suggestBox.hidden = true;
+            return;
+          }
+
+          // Otomatis pasang poster dari hasil teratas
+          const top = results[0];
+          const topImg = top.images?.jpg?.large_image_url || top.images?.jpg?.image_url || "";
+          const topGenres = (top.genres || []).slice(0, 3).map(g => g.name);
+          const topEps = top.episodes ? `${top.episodes} Eps` : "Anime";
+
+          selectedAnimeData = {
+            title: top.title,
+            image: topImg,
+            score: top.score ? String(top.score) : "N/A",
+            episodes: topEps,
+            genres: topGenres
+          };
+
+          previewTitle.textContent = top.title;
+          previewMeta.textContent = `★ ${selectedAnimeData.score} • ${topEps}`;
+          previewGenres.textContent = topGenres.length ? `Genre: ${topGenres.join(", ")}` : "Poster ditemukan";
+          if (topImg) {
+            previewImg.src = topImg;
+            previewImg.hidden = false;
+            previewPlaceholder.hidden = true;
+          }
+
+          // Tampilkan pilihan judul lain jika user ingin memilih yang lebih spesifik
+          suggestBox.hidden = false;
+          suggestBox.innerHTML = results.map((r, idx) => {
+            const thumb = r.images?.jpg?.small_image_url || "";
+            return `
+              <button type="button" class="anime-suggest-item" data-idx="${idx}">
+                ${thumb ? `<img src="${escapeHtml(thumb)}" alt="">` : ""}
+                <span><strong>${escapeHtml(r.title)}</strong><br><small style="color:#9ca3af">${r.year || "Anime"} • ★ ${r.score || "N/A"}</small></span>
+              </button>
+            `;
+          }).join("");
+
+          suggestBox.querySelectorAll("[data-idx]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const chosen = results[Number(btn.dataset.idx)];
+              if (chosen) applyAnimePreview(chosen);
+              suggestBox.hidden = true;
+            });
+          });
+        } catch {
+          previewMeta.textContent = "Mode offline: judul tetap bisa disimpan.";
+          suggestBox.hidden = true;
+        }
+      }, 450);
+    });
+
+    function renderStats() {
+      document.getElementById("stat-anime-total").textContent = animeList.length;
+      const totalVotes = animeList.reduce((acc, a) => acc + (a.votes || 0), 0);
+      document.getElementById("stat-anime-votes").textContent = totalVotes;
+      const top = [...animeList].sort((a, b) => (b.votes || 0) - (a.votes || 0))[0];
+      document.getElementById("stat-anime-top").textContent = top ? top.title : "—";
+    }
+
+    function renderAnimeGrid() {
+      const grid = document.getElementById("anime-rec-grid");
+      const q = filterText.toLowerCase();
+      const filtered = animeList.filter(a =>
+        !q ||
+        a.title.toLowerCase().includes(q) ||
+        a.recommender.toLowerCase().includes(q) ||
+        a.reason.toLowerCase().includes(q) ||
+        (a.genres || []).some(g => g.toLowerCase().includes(q))
+      );
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">Belum ada rekomendasi anime yang cocok dengan pencarianmu.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isVoted = votedSet.has(item.id);
+        const posterHtml = item.image
+          ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy">`
+          : `<div style="width:100%;height:100%;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;color:#ff2a4b;font-weight:800">NO POSTER</div>`;
+
+        return `
+          <article class="anime-card">
+            <div class="anime-poster-wrap">
+              ${posterHtml}
+              <span class="anime-score-pill">★ ${escapeHtml(item.score || "N/A")}</span>
+              <span class="anime-ep-pill">${escapeHtml(item.episodes || "ANIME")}</span>
+            </div>
+            <div class="anime-card-body">
+              <h3 class="anime-card-title">${escapeHtml(item.title)}</h3>
+              ${(item.genres && item.genres.length)
+                ? `<div class="anime-genres">${item.genres.map(g => `<span>${escapeHtml(g)}</span>`).join("")}</div>`
+                : ""}
+              <p class="anime-reason">“${escapeHtml(item.reason)}”</p>
+              <div class="anime-card-foot">
+                <span>Oleh: ${escapeHtml(item.recommender)}</span>
+                <button type="button" class="vote-btn ${isVoted ? "voted" : ""}" data-vote="${escapeHtml(item.id)}">
+                  ${isVoted ? "✓ WATCHLIST" : "+ WAJIB TONTON"} (${item.votes || 0})
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-vote]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.vote;
+          const target = animeList.find(x => x.id === id);
+          if (!target) return;
+          if (votedSet.has(id)) {
+            votedSet.delete(id);
+            target.votes = Math.max(0, (target.votes || 1) - 1);
+          } else {
+            votedSet.add(id);
+            target.votes = (target.votes || 0) + 1;
+          }
+          saveAnime();
+          renderStats();
+          renderAnimeGrid();
+        });
+      });
+    }
+
+    document.getElementById("anime-list-search").addEventListener("input", e => {
+      filterText = e.target.value.trim();
+      renderAnimeGrid();
+    });
+
+    document.getElementById("anime-rec-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const rawTitle = fd.get("animeTitle").trim();
+      const finalTitle = selectedAnimeData.title || rawTitle;
+
+      animeList.unshift({
+        id: "ani-" + Date.now(),
+        recommender: fd.get("recommender").trim(),
+        title: finalTitle,
+        image: selectedAnimeData.image || "",
+        score: selectedAnimeData.score || "N/A",
+        episodes: selectedAnimeData.episodes || "Anime",
+        genres: selectedAnimeData.genres || [],
+        reason: fd.get("reason").trim(),
+        votes: 1
+      });
+
+      saveAnime();
+      renderStats();
+      renderAnimeGrid();
+
+      e.target.reset();
+      suggestBox.hidden = true;
+      previewImg.hidden = true;
+      previewPlaceholder.hidden = false;
+      previewTitle.textContent = "Ketik judul anime di atas";
+      previewMeta.textContent = "Gambar akan muncul otomatis";
+      previewGenres.textContent = "Genre & skor akan terisi otomatis saat judul ditemukan.";
+      selectedAnimeData = { title: "", image: "", score: "", episodes: "", genres: [] };
+
+      const statusEl = document.getElementById("anime-form-status");
+      statusEl.textContent = "✓ Rekomendasi anime & posternya berhasil ditambahkan!";
+      setTimeout(() => statusEl.textContent = "", 3200);
+    });
+
+    renderStats();
+    renderAnimeGrid();
+  </script>
+</body>
+</html>
