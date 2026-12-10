@@ -2598,6 +2598,30 @@ html.has-global-background-image body {
 .member-avatar.has-avatar-frame {
   overflow: visible !important;
 }
+/* ==========================================================================
+   PAKSA SEMUA FOTO DI DAFTAR #members RAPI 1:1 (ANTI MELUBER)
+   ========================================================================== */
+#members img {
+  width: 50px !important;
+  height: 50px !important;
+  min-width: 50px !important;
+  max-width: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  flex-shrink: 0 !important;
+  display: block !important;
+}
+
+/* Jika avatar memakai border anime (::after), pastikan bingkai tetap pas */
+#members .has-avatar-frame {
+  width: 50px !important;
+  height: 50px !important;
+  position: relative !important;
+  flex-shrink: 0 !important;
+}
 
 .public-member-avatar.has-avatar-frame img,
 .member-avatar.has-avatar-frame img {
