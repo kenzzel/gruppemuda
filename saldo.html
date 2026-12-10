@@ -29,12 +29,12 @@
   <main class="admin-wrap">
     <div class="eyebrow">VIRTUAL COMMUNITY ECONOMY</div>
     <h1>Saldo <span>Virtual</span></h1>
-    <p class="muted">Poin dipakai untuk naik level. Saldo terpisah dipakai membeli border dan item profil. Keduanya virtual, bukan uang sungguhan.</p>
+    <p class="muted">Poin dipakai untuk naik level. Saldo terpisah dipakai membeli border anime. Keduanya virtual, bukan uang sungguhan.</p>
 
     <section class="wallet-hero">
       <div class="eyebrow">SALDO TOKO SAYA</div>
       <div class="wallet-amount" id="my-balance">Memuat…</div>
-      <div class="wallet-note">Saldo untuk membeli border dan item toko.</div>
+      <div class="wallet-note">Saldo untuk membeli Border Anime di toko.</div>
 
       <div class="eyebrow" style="margin-top:18px">POIN &amp; LEVEL SAYA</div>
       <div class="wallet-amount" style="font-size:28px" id="my-points">Memuat… poin</div>
@@ -43,7 +43,7 @@
       <div class="wallet-note" id="level-caption">Poin untuk menaikkan level; tidak dipakai sebagai saldo belanja.</div>
 
       <div class="wallet-tabs">
-        <a href="#shop">🛍️ Toko</a>
+        <a href="#shop">🛍️ Toko Border</a>
         <a href="#missions">🎯 Misi &amp; Reward</a>
         <a href="#gifts">🎁 Kirim Hadiah</a>
         <a href="#history">📜 Riwayat</a>
@@ -55,16 +55,9 @@
 
     <section id="shop" class="section-space">
       <div class="eyebrow">VIRTUAL STORE</div>
-      <h2>Toko kosmetik profil</h2>
-      <p class="muted">Beli item virtual untuk koleksi akun. Item tidak memiliki nilai uang.</p>
-
-      <h3 class="border-anime-heading">Border Anime</h3>
-      <p class="muted">Koleksi bingkai profil anime. Harga setiap border: 1.000 saldo.</p>
+      <h2>Toko Border Anime</h2>
+      <p class="muted">Koleksi resmi 7 bingkai profil anime. Harga setiap border: 1.000 saldo.</p>
       <div id="shop-items" class="wallet-grid"><p class="muted">Memuat border anime…</p></div>
-
-      <h3 class="border-anime-heading" style="margin-top:32px">Hadiah &amp; Kosmetik Lainnya</h3>
-      <p class="muted">Item koleksi selain border anime, seperti hadiah, gelar, efek, dan badge.</p>
-      <div id="other-shop-items" class="wallet-grid"><p class="muted">Memuat item lainnya…</p></div>
     </section>
 
     <section id="missions" class="section-space">
@@ -118,7 +111,7 @@
       </form>
 
       <h3>Saldo &amp; poin terkumpul semua member</h3>
-      <p class="muted">Poin menentukan level member (100 poin per level). Saldo belanja terpisah dan hanya digunakan untuk membeli item toko.</p>
+      <p class="muted">Poin menentukan level member (100 poin per level). Saldo belanja terpisah dan hanya digunakan untuk membeli border anime.</p>
       <div class="wallet-table-wrap">
         <table class="wallet-table">
           <thead><tr><th>Nama</th><th>Poin</th><th>Level</th><th>Saldo belanja</th><th>ID</th></tr></thead>
@@ -127,33 +120,34 @@
       </div>
 
       <hr>
-      <h3>➕ Tambah item toko</h3>
+      <h3>➕ Tambah Border Anime</h3>
       <form id="item-form" class="wallet-form">
-        <label>Nama item<input name="name" required maxlength="80"></label>
-        <label>Deskripsi<input name="description" maxlength="200"></label>
-        <div class="split">
-          <label>Kategori
-            <select name="category">
-              <option value="badge">Badge</option>
-              <option value="frame">Bingkai</option>
-              <option value="theme">Tema</option>
-              <option value="effect">Efek</option>
-              <option value="title">Gelar</option>
-              <option value="gift">Hadiah</option>
-            </select>
-          </label>
-          <label>Jenis visual
-            <select name="icon">
-              <option value="frame-purple">Bingkai ungu</option>
-              <option value="frame-rose">Bingkai mawar</option>
-              <option value="frame-ice">Bingkai es</option>
-              <option value="effect-neon">Efek neon</option>
-              <option value="badge-gold">Lencana emas</option>
-            </select>
-          </label>
-        </div>
-        <label>Harga saldo<input name="price" type="number" min="0" max="1000000000" required></label>
-        <button class="btn primary" type="submit">Tambah item</button>
+        <label>Nama border
+          <select name="name" required>
+            <option value="Border Alya">Border Alya</option>
+            <option value="Border Mahiru">Border Mahiru</option>
+            <option value="Border Tohka">Border Tohka</option>
+            <option value="Border Mai">Border Mai</option>
+            <option value="Border Kurumi">Border Kurumi</option>
+            <option value="Border Elaina">Border Elaina</option>
+            <option value="Border Mai Blue">Border Mai Blue</option>
+          </select>
+        </label>
+        <label>Deskripsi<input name="description" maxlength="200" value="Bingkai profil eksklusif Anime Noir."></label>
+        <input type="hidden" name="category" value="frame">
+        <label>File Border
+          <select name="icon">
+            <option value="/frame-border-alya.png">Border Alya (/frame-border-alya.png)</option>
+            <option value="/frame-border-mahiru.png">Border Mahiru (/frame-border-mahiru.png)</option>
+            <option value="/frame-border-tohka.png">Border Tohka (/frame-border-tohka.png)</option>
+            <option value="/frame-border-mai.png">Border Mai (/frame-border-mai.png)</option>
+            <option value="/frame-border-kurumi.png">Border Kurumi (/frame-border-kurumi.png)</option>
+            <option value="/frame-border-elaina.png">Border Elaina (/frame-border-elaina.png)</option>
+            <option value="/frame-border-mai-blue.png">Border Mai Blue (/frame-border-mai-blue.png)</option>
+          </select>
+        </label>
+        <label>Harga saldo<input name="price" type="number" min="0" max="1000000000" value="1000" required></label>
+        <button class="btn primary" type="submit">Tambah border</button>
         <p id="item-status" class="status"></p>
       </form>
 
