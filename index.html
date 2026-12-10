@@ -20,7 +20,7 @@
       visibility: hidden;
     }
 
-    /* Layar Intro Animasi */
+    /* Layar Intro Animasi (Total 4.3 Detik) */
     #site-intro-boot {
       position: fixed;
       inset: 0;
@@ -33,7 +33,7 @@
       gap: 16px;
       padding: 24px;
       text-align: center;
-      transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s ease;
+      transition: opacity 0.6s ease, transform 0.6s ease, visibility 0.6s ease;
     }
     #site-intro-boot.is-done {
       opacity: 0;
@@ -42,28 +42,28 @@
       pointer-events: none;
     }
     .gp-intro-badge {
-      width: 72px;
-      height: 72px;
+      width: 76px;
+      height: 76px;
       display: grid;
       place-items: center;
       background: #c8ff00;
       color: #060608;
-      font-size: 36px;
+      font-size: 38px;
       font-weight: 900;
       box-shadow: 6px 6px 0 #7c3aed;
-      animation: gpIntroPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: gpIntroPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .gp-intro-title {
       color: #f8fafc;
       font: 800 22px 'JetBrains Mono', monospace;
       letter-spacing: 3px;
-      animation: gpIntroFadeUp 0.7s 0.15s ease both;
+      animation: gpIntroFadeUp 0.75s 0.2s ease both;
     }
     .gp-intro-sub {
       color: #94a3b8;
       font: 600 11px 'JetBrains Mono', monospace;
       letter-spacing: 2.5px;
-      animation: gpIntroFadeUp 0.7s 0.25s ease both;
+      animation: gpIntroFadeUp 0.75s 0.35s ease both;
     }
     .gp-intro-bar {
       width: min(240px, 72vw);
@@ -78,11 +78,11 @@
       height: 100%;
       background: #c8ff00;
       transform-origin: left;
-      animation: gpIntroLoad 2.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation: gpIntroLoad 4.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
     .gp-intro-enter {
       margin-top: 8px;
-      padding: 10px 20px;
+      padding: 11px 22px;
       background: #c8ff00;
       color: #060608;
       border: 0;
@@ -90,7 +90,7 @@
       font: 800 12px 'JetBrains Mono', monospace;
       letter-spacing: 1.5px;
       cursor: pointer;
-      animation: gpIntroFadeUp 0.7s 0.35s ease both;
+      animation: gpIntroFadeUp 0.75s 0.45s ease both;
     }
     .gp-intro-enter:active {
       transform: translate(2px, 2px);
@@ -353,6 +353,7 @@
     const MUTE_KEY = "gp_bgm_muted_v1";
 
     audio.volume = 0.55;
+    audio.load();
 
     function syncBgmUI(playing) {
       btn.classList.toggle("is-playing", playing);
@@ -361,50 +362,61 @@
         : '<polygon points="6 4 20 12 6 20 6 4"/>';
     }
 
-    async function tryPlay() {
-      try {
-        await audio.play();
-        syncBgmUI(true);
-        return true;
-      } catch {
-        syncBgmUI(false);
-        return false;
+    function playNow() {
+      const p = audio.play();
+      if (p !== undefined) {
+        p.then(() => {
+          syncBgmUI(true);
+          cleanupUnlock();
+        }).catch(() => {
+          syncBgmUI(false);
+        });
       }
     }
+
+    function onUnlockTap() {
+      if (localStorage.getItem(MUTE_KEY) === "1") {
+        cleanupUnlock();
+        return;
+      }
+      playNow();
+    }
+
+    function cleanupUnlock() {
+      window.removeEventListener("pointerdown", onUnlockTap);
+      window.removeEventListener("keydown", onUnlockTap);
+    }
+
+    window.addEventListener("pointerdown", onUnlockTap);
+    window.addEventListener("keydown", onUnlockTap);
 
     function finishIntro(withSound = false) {
       document.documentElement.classList.remove("gp-intro-pending");
       if (introEl && !introEl.classList.contains("is-done")) {
         introEl.classList.add("is-done");
-        setTimeout(() => introEl.remove(), 600);
+        setTimeout(() => introEl.remove(), 650);
       }
-      if (withSound && localStorage.getItem(MUTE_KEY) !== "1") {
-        tryPlay();
+      if (withSound) {
+        localStorage.removeItem(MUTE_KEY);
+        playNow();
       }
     }
 
-    // Tombol MASUK KOMUNITAS membuka halaman sekaligus langsung memutar musik
-    enterBtn.addEventListener("click", () => finishIntro(true));
-
-    // Otomatis tutup layar intro setelah 2.3 detik jika tidak diklik manual
-    setTimeout(() => finishIntro(false), 2300);
-
-    const onFirstTap = async () => {
-      if (localStorage.getItem(MUTE_KEY) === "1") return;
-      const ok = await tryPlay();
-      if (ok) {
-        window.removeEventListener("touchend", onFirstTap);
-        window.removeEventListener("click", onFirstTap);
-      }
-    };
-    window.addEventListener("touchend", onFirstTap);
-    window.addEventListener("click", onFirstTap);
-
-    btn.addEventListener("click", async e => {
+    enterBtn.addEventListener("pointerdown", e => {
       e.stopPropagation();
+      finishIntro(true);
+    });
+
+    // Jeda total 4.3 detik (+2 detik lebih lama)
+    setTimeout(() => finishIntro(false), 4300);
+
+    // Sekali ketuk langsung Play atau Pause
+    btn.addEventListener("pointerdown", e => {
+      e.stopPropagation();
+      cleanupUnlock();
       if (audio.paused) {
         localStorage.removeItem(MUTE_KEY);
-        await tryPlay();
+        playNow();
       } else {
         audio.pause();
         localStorage.setItem(MUTE_KEY, "1");
