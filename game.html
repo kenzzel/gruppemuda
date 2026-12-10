@@ -16,7 +16,6 @@
       scroll-behavior: smooth;
     }
 
-    /* Smooth Scroll Reveal */
     .arc-reveal {
       opacity: 0;
       transform: translateY(24px) scale(0.985);
@@ -30,7 +29,6 @@
       transform: translateY(0) scale(1);
     }
 
-    /* Navigasi Tab Tombol Arcade */
     .arc-nav-tabs {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -70,7 +68,6 @@
       display: none !important;
     }
 
-    /* Chibi Maker Layout */
     .maker-layout {
       display: grid;
       grid-template-columns: 270px minmax(0, 1fr);
@@ -187,8 +184,8 @@
 
     <div class="arc-stats">
       <div class="arc-stat-card">
-        <strong id="stat-claims">—</strong>
-        <span>Sisa Klaim Reward Hari Ini (Maks 3x)</span>
+        <strong id="stat-claims">UNLIMITED ∞</strong>
+        <span>Klaim Reward Setiap Main (Tanpa Limit)</span>
       </div>
       <div class="arc-stat-card">
         <strong id="stat-active-char">Elaina</strong>
@@ -223,7 +220,7 @@
         PILIH ARENA GAME
       </span>
       <h2 style="margin:10px 0 4px">Masuk ke Halaman Game</h2>
-      <p class="arc-muted" style="margin:0">Setiap game memiliki halaman penuh sendiri. Tembus target skor untuk klaim <strong>+20 Poin &amp; +35 Saldo</strong>.</p>
+      <p class="arc-muted" style="margin:0">Setiap game memiliki halaman penuh sendiri. Setiap kali bermain langsung dapat <strong>+20 Poin &amp; +35 Saldo tanpa limit!</strong></p>
 
       <div class="arc-games-grid">
         <article class="arc-game-card arc-reveal">
@@ -235,7 +232,7 @@
             <p class="arc-muted" style="font-size:14px;margin:0">Space bullet-hell shooter dengan gelombang musuh, EMP Nova, dan Dreadnought Boss setiap 3 wave.</p>
           </div>
           <div>
-            <p style="font:700 12px 'JetBrains Mono',monospace;color:#a3e635;margin:0 0 12px">TARGET KLAIM: 1.200 POIN</p>
+            <p style="font:700 12px 'JetBrains Mono',monospace;color:#a3e635;margin:0 0 12px">REWARD SETIAP MAIN: +20 POIN &amp; +35 SALDO</p>
             <a href="/game-shooter.html" class="arc-btn arc-btn-primary" style="width:100%">
               Main Void Vanguard
               <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
@@ -252,7 +249,7 @@
             <p class="arc-muted" style="font-size:14px;margin:0">Endless cyber platformer berkecepatan tinggi dengan Double Jump, Fast Slam, dan Energy Orb.</p>
           </div>
           <div>
-            <p style="font:700 12px 'JetBrains Mono',monospace;color:#a3e635;margin:0 0 12px">TARGET KLAIM: 600 METER</p>
+            <p style="font:700 12px 'JetBrains Mono',monospace;color:#a3e635;margin:0 0 12px">REWARD SETIAP MAIN: +20 POIN &amp; +35 SALDO</p>
             <a href="/game-runner.html" class="arc-btn arc-btn-primary" style="width:100%">
               Main Neon Runner
               <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
@@ -269,7 +266,7 @@
             <p class="arc-muted" style="font-size:14px;margin:0">Hancurkan blok berlapis &amp; blok peledak TNT dengan kapsul Multi-Ball dan Wide Energy Paddle.</p>
           </div>
           <div>
-            <p style="font:700 12px 'JetBrains Mono',monospace;color:#a3e635;margin:0 0 12px">TARGET KLAIM: 1.000 POIN</p>
+            <p style="font:700 12px 'JetBrains Mono',monospace;color:#a3e635;margin:0 0 12px">REWARD SETIAP MAIN: +20 POIN &amp; +35 SALDO</p>
             <a href="/game-breaker.html" class="arc-btn arc-btn-primary" style="width:100%">
               Main Cyber Breaker
               <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
@@ -305,7 +302,6 @@
       </div>
 
       <div class="maker-layout">
-        <!-- Live Preview Animasi Chibi -->
         <div class="maker-stage">
           <canvas id="custom-live-preview" width="190" height="190"></canvas>
           <div>
@@ -332,7 +328,6 @@
           </button>
         </div>
 
-        <!-- Form Kustomisasi Lengkap -->
         <form id="custom-char-form" class="arc-form-grid" style="margin-top:0">
           <input type="hidden" id="custom-id">
 
@@ -516,7 +511,7 @@
       isSfxEnabled,
       toggleSfx,
       SFX
-    } from "./arcade-core.js?v=4";
+    } from "./arcade-core.js?v=5";
     import { initInstallButton } from "./pwa.js";
 
     initInstallButton();
@@ -525,7 +520,6 @@
     let pendingPhotoDataUrl = null;
     let previewPose = "idle";
 
-    // Smooth Scroll Reveal Observer
     const arcRevealObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry, idx) => {
         if (entry.isIntersecting) {
@@ -545,7 +539,6 @@
     }
     scanArcadeReveal();
 
-    // Navigasi Tab Tombol Arcade (Arena Game, Karakter Utama, Chibi Studio)
     const arcTabBtns = document.querySelectorAll("[data-atab]");
     const arcTabPanels = document.querySelectorAll(".arc-tab-panel");
 
@@ -834,7 +827,7 @@
       renderAllCharacters();
       const acc = await getArcadeAccountState();
       $("#stat-player").textContent = acc.displayName;
-      $("#stat-claims").textContent = acc.user ? `${Math.max(0, 3 - acc.claimsUsed)} / 3` : "Login Dulu";
+      $("#stat-claims").textContent = acc.user ? "UNLIMITED ∞" : "Login Dulu";
     }
 
     init();
