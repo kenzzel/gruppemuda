@@ -51,64 +51,61 @@
     #home-members[hidden] {
       display: none !important;
     }
-    .gp-bgm-widget {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 9990;
-      display: flex;
+
+    /* Tombol Musik di Sebelah Menu Garis 3 */
+    .topbar-controls {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 14px;
-      background: rgba(10, 10, 14, 0.92);
-      border: 2px solid #c8ff00;
-      box-shadow: 4px 4px 0 #c8ff00;
-      color: #f8fafc;
-      font: 700 12px 'JetBrains Mono', monospace;
-      backdrop-filter: blur(8px);
+      gap: 8px;
+      margin-left: auto;
     }
-    .gp-bgm-btn {
+    .gp-nav-bgm {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
-      background: #c8ff00;
-      color: #060608;
-      border: 0;
+      gap: 5px;
+      height: 40px;
+      padding: 0 10px;
+      background: #0a0a0e;
+      border: 2px solid #c8ff00;
+      box-shadow: 3px 3px 0 #c8ff00;
+      color: #c8ff00;
+      font: 700 11px 'JetBrains Mono', monospace;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .gp-bgm-btn svg {
-      width: 16px;
-      height: 16px;
+    .gp-nav-bgm:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #c8ff00;
+    }
+    .gp-nav-bgm.is-playing {
+      background: #c8ff00;
+      color: #060608;
+    }
+    .gp-nav-bgm svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
     }
     .gp-bgm-bars {
       display: inline-flex;
       align-items: flex-end;
       gap: 2px;
-      height: 14px;
+      height: 12px;
     }
     .gp-bgm-bars span {
-      width: 3px;
+      width: 2.5px;
       height: 4px;
-      background: #c8ff00;
-      transition: height 0.2s ease;
+      background: currentColor;
     }
-    .gp-bgm-widget.is-playing .gp-bgm-bars span {
-      animation: gpEq 0.7s ease-in-out infinite alternate;
+    .gp-nav-bgm.is-playing .gp-bgm-bars span {
+      animation: gpEq 0.65s ease-in-out infinite alternate;
     }
-    .gp-bgm-widget.is-playing .gp-bgm-bars span:nth-child(2) { animation-delay: 0.2s; }
-    .gp-bgm-widget.is-playing .gp-bgm-bars span:nth-child(3) { animation-delay: 0.4s; }
+    .gp-nav-bgm.is-playing .gp-bgm-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .gp-nav-bgm.is-playing .gp-bgm-bars span:nth-child(3) { animation-delay: 0.4s; }
     @keyframes gpEq {
-      from { height: 4px; }
-      to { height: 14px; }
-    }
-    .gp-bgm-label {
-      max-width: 135px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      from { height: 3px; }
+      to { height: 12px; }
     }
   </style>
   <script>document.documentElement.classList.add("gp-intro-pending");</script>
@@ -122,7 +119,15 @@
       <span class="brand-mark">友</span>
       <span>— Grup Pemuda<small>COMMUNITY HUB</small></span>
     </a>
-    <button class="nav-toggle" id="nav-toggle" aria-label="Buka menu" aria-expanded="false">☰</button>
+
+    <div class="topbar-controls">
+      <button id="gp-bgm-toggle" class="gp-nav-bgm" type="button" aria-label="Putar atau jeda musik" title="Musik Latar">
+        <svg id="gp-bgm-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span class="gp-bgm-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Buka menu" aria-expanded="false">☰</button>
+    </div>
+
     <nav id="main-nav">
       <a href="#grup">🄶🅁🅄🄿</a>
       <a href="/channels.html">🄲🄷🄰🄽🄽🄴🄻</a>
@@ -137,6 +142,8 @@
     </nav>
     <a class="nav-admin nav-owner-outside" href="/admin.html">𝕆𝕎ℕ𝔼ℝ</a>
   </header>
+
+  <audio id="gp-bgm-audio" src="https://files.catbox.moe/wg78zg.m4a" loop preload="auto"></audio>
 
   <main>
     <section class="hero wrap" id="home-hero">
@@ -231,15 +238,6 @@
     </div>
   </footer>
 
-  <div id="gp-bgm-widget" class="gp-bgm-widget" aria-label="Pemutar musik latar">
-    <button id="gp-bgm-toggle" class="gp-bgm-btn" type="button" aria-label="Putar atau jeda musik">
-      <svg id="gp-bgm-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-    </button>
-    <div class="gp-bgm-bars" aria-hidden="true"><span></span><span></span><span></span></div>
-    <span id="gp-bgm-label" class="gp-bgm-label">BGM: TAP</span>
-    <audio id="gp-bgm-audio" src="https://files.catbox.moe/wg78zg.m4a" loop preload="auto"></audio>
-  </div>
-
   <div id="global-member-profile" class="public-profile-modal hidden" role="dialog" aria-modal="true" aria-label="Profil member">
     <div class="public-profile-card panel global-member-card">
       <button type="button" class="public-profile-close" data-global-profile-close aria-label="Tutup">×</button>
@@ -267,18 +265,15 @@
     import { initInstallButton } from "/pwa.js";
     initInstallButton();
 
-    const widget = document.getElementById("gp-bgm-widget");
     const audio = document.getElementById("gp-bgm-audio");
     const btn = document.getElementById("gp-bgm-toggle");
     const icon = document.getElementById("gp-bgm-icon");
-    const label = document.getElementById("gp-bgm-label");
     const MUTE_KEY = "gp_bgm_muted_v1";
 
     audio.volume = 0.55;
 
     function syncBgmUI(playing) {
-      widget.classList.toggle("is-playing", playing);
-      label.textContent = playing ? "BGM: ON" : "BGM: OFF";
+      btn.classList.toggle("is-playing", playing);
       icon.innerHTML = playing
         ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
         : '<polygon points="6 4 20 12 6 20 6 4"/>';
@@ -310,8 +305,7 @@
       e.stopPropagation();
       if (audio.paused) {
         localStorage.removeItem(MUTE_KEY);
-        const ok = await tryPlay();
-        if (!ok) label.textContent = "AUDIO ERROR";
+        await tryPlay();
       } else {
         audio.pause();
         localStorage.setItem(MUTE_KEY, "1");
