@@ -2707,3 +2707,111 @@ html {
   opacity: 1;
   transform: translateY(0) scale(1);
 }
+/* ==========================================================================
+   MEMBER DASHBOARD TABS & BORDER COLLECTION (member.html)
+   ========================================================================== */
+.member-nav-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.member-tab-panel[hidden] {
+  display: none !important;
+}
+
+.public-purchase-level {
+  display: block;
+  margin: 14px auto;
+  padding: 14px 16px;
+  max-width: 360px;
+  border: 2px solid var(--line);
+  background: var(--panel2);
+  box-shadow: 4px 4px 0 var(--accent);
+  text-align: left;
+}
+
+.public-purchase-level.hidden {
+  display: none;
+}
+
+.public-purchase-level .level-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.public-purchase-level .level-title {
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.public-purchase-level .level-chip {
+  font: 700 11px 'JetBrains Mono', monospace;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.public-purchase-level .level-track {
+  height: 10px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  overflow: hidden;
+  margin: 10px 0 7px;
+}
+
+.public-purchase-level .level-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.public-purchase-level .level-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font: 700 11px 'JetBrains Mono', monospace;
+  color: var(--muted);
+}
+
+.member-border-art {
+  width: 100%;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  background: transparent;
+}
+
+.member-border-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.member-border-fallback {
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+
+.member-border-card .btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+@media (max-width: 780px) {
+  .member-nav-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .member-nav-tabs .shop-tab-btn:last-child {
+    grid-column: span 2;
+  }
+}
+
