@@ -55,7 +55,7 @@
     </section>
 
     <!-- Navigasi Tab Tombol dengan Ikon SVG -->
-    <div class="shop-nav-tabs" role="tablist" aria-label="Menu Shop">
+    <div class="shop-nav-tabs scroll-reveal" role="tablist" aria-label="Menu Shop">
       <button type="button" class="shop-tab-btn active" data-tab="shop" role="tab" aria-selected="true">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
         Border Anime
@@ -75,7 +75,7 @@
     </div>
 
     <!-- Tab 1: Border Anime -->
-    <section id="shop" class="section-space shop-tab-panel active" role="tabpanel">
+    <section id="shop" class="section-space shop-tab-panel active scroll-reveal" role="tabpanel">
       <div class="eyebrow">ANIME FRAME COLLECTION</div>
       <h2 style="display:flex;align-items:center;gap:8px">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
@@ -86,7 +86,7 @@
     </section>
 
     <!-- Tab 2: Misi & Reward -->
-    <section id="missions" class="section-space shop-tab-panel" role="tabpanel" hidden>
+    <section id="missions" class="section-space shop-tab-panel scroll-reveal" role="tabpanel" hidden>
       <div class="eyebrow">QUESTS &amp; REWARDS</div>
       <h2 style="display:flex;align-items:center;gap:8px">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
@@ -97,7 +97,7 @@
     </section>
 
     <!-- Tab 3: Kirim Hadiah -->
-    <section id="gifts" class="panel section-space shop-tab-panel" role="tabpanel" hidden>
+    <section id="gifts" class="panel section-space shop-tab-panel scroll-reveal" role="tabpanel" hidden>
       <h2 style="display:flex;align-items:center;gap:8px">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
         Kirim hadiah ke member
@@ -124,7 +124,7 @@
     </section>
 
     <!-- Tab 4: Riwayat Saldo -->
-    <section id="history" class="panel section-space shop-tab-panel" role="tabpanel" hidden>
+    <section id="history" class="panel section-space shop-tab-panel scroll-reveal" role="tabpanel" hidden>
       <h2 style="display:flex;align-items:center;gap:8px">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         Riwayat saldo saya
@@ -137,90 +137,7 @@
       </div>
     </section>
 
-    <!-- Panel Khusus Owner -->
-    <section id="owner-panel" class="panel section-space hidden">
-      <div class="eyebrow">OWNER CONTROL</div>
-      <h2 style="display:flex;align-items:center;gap:8px">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-        Kelola ekonomi komunitas
-      </h2>
-
-      <h3>Atur saldo member</h3>
-      <form id="adjust-form" class="wallet-form">
-        <label>Member<select name="user_id" id="wallet-member" required><option value="">Memuat member…</option></select></label>
-        <label>Nominal saldo<input name="amount" type="number" step="1" min="-1000000000" max="1000000000" required placeholder="500 atau -100"></label>
-        <label>Catatan<input name="note" maxlength="200" placeholder="Bonus, hadiah, koreksi…"></label>
-        <button class="btn primary" type="submit">Terapkan perubahan</button>
-        <p id="owner-status" class="status" aria-live="polite"></p>
-      </form>
-
-      <h3>Saldo &amp; poin terkumpul semua member</h3>
-      <p class="muted">Poin menentukan level member (100 poin per level). Saldo belanja terpisah dan hanya digunakan untuk membeli border anime.</p>
-      <div class="wallet-table-wrap">
-        <table class="wallet-table">
-          <thead><tr><th>Nama</th><th>Poin</th><th>Level</th><th>Saldo belanja</th><th>ID</th></tr></thead>
-          <tbody id="all-wallets"><tr><td colspan="5">Memuat…</td></tr></tbody>
-        </table>
-      </div>
-
-      <hr>
-      <h3 style="display:flex;align-items:center;gap:6px">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Tambah Border Anime
-      </h3>
-      <form id="item-form" class="wallet-form">
-        <label>Nama border
-          <select name="name" required>
-            <option value="Border Alya">Border Alya</option>
-            <option value="Border Mahiru">Border Mahiru</option>
-            <option value="Border Tohka">Border Tohka</option>
-            <option value="Border Mai">Border Mai</option>
-            <option value="Border Kurumi">Border Kurumi</option>
-            <option value="Border Elaina">Border Elaina</option>
-            <option value="Border Mai Blue">Border Mai Blue</option>
-          </select>
-        </label>
-        <label>Deskripsi<input name="description" maxlength="200" value="Bingkai profil eksklusif Anime Noir."></label>
-        <input type="hidden" name="category" value="frame">
-        <label>File Border
-          <select name="icon">
-            <option value="/frame-border-alya.png">Border Alya (/frame-border-alya.png)</option>
-            <option value="/frame-border-mahiru.png">Border Mahiru (/frame-border-mahiru.png)</option>
-            <option value="/frame-border-tohka.png">Border Tohka (/frame-border-tohka.png)</option>
-            <option value="/frame-border-mai.png">Border Mai (/frame-border-mai.png)</option>
-            <option value="/frame-border-kurumi.png">Border Kurumi (/frame-border-kurumi.png)</option>
-            <option value="/frame-border-elaina.png">Border Elaina (/frame-border-elaina.png)</option>
-            <option value="/frame-border-mai-blue.png">Border Mai Blue (/frame-border-mai-blue.png)</option>
-          </select>
-        </label>
-        <label>Harga saldo<input name="price" type="number" min="0" max="1000000000" value="1000" required></label>
-        <button class="btn primary" type="submit">Tambah border</button>
-        <p id="item-status" class="status"></p>
-      </form>
-
-      <h3 style="display:flex;align-items:center;gap:6px">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Tambah misi
-      </h3>
-      <form id="mission-form" class="wallet-form">
-        <label>Nama misi<input name="title" required maxlength="100"></label>
-        <label>Deskripsi<input name="description" maxlength="200"></label>
-        <div class="split">
-          <label>Reward poin level<input name="reward" type="number" min="1" max="100000" required></label>
-          <label>Pengulangan
-            <select name="cadence">
-              <option value="once">Sekali saja</option>
-              <option value="daily">Harian</option>
-              <option value="weekly">Mingguan</option>
-            </select>
-          </label>
-        </div>
-        <button class="btn primary" type="submit">Tambah misi</button>
-        <p id="mission-status" class="status"></p>
-      </form>
-    </section>
-
-    <p style="margin-top:20px">
+    <p class="scroll-reveal" style="margin-top:20px">
       <a class="btn secondary" href="/member.html">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         Kembali ke dashboard
@@ -252,6 +169,33 @@
   <script type="module" src="/global-member-profile.js"></script>
   <script type="module" src="/smooth-scroll.js"></script>
   <script>
+    // Animasi Smooth Scroll Reveal (Awalnya tersembunyi, muncul saat di-scroll ke bawah)
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, idx) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add("is-visible");
+          }, idx * 70);
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+
+    function scanScrollReveal() {
+      document.querySelectorAll(".scroll-reveal, .wallet-card").forEach(el => {
+        if (!el.classList.contains("is-visible")) {
+          el.classList.add("scroll-reveal");
+          revealObserver.observe(el);
+        }
+      });
+    }
+
+    // Pantau kartu yang dimuat dinamis oleh saldo.js
+    const domWatcher = new MutationObserver(() => scanScrollReveal());
+    domWatcher.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("load", scanScrollReveal);
+
+    // Script Pergantian Tab Tombol Shop
     const tabBtns = document.querySelectorAll(".shop-tab-btn");
     const tabPanels = document.querySelectorAll(".shop-tab-panel");
 
@@ -265,13 +209,15 @@
         const isMatch = panel.id === tabId;
         panel.classList.toggle("active", isMatch);
         panel.hidden = !isMatch;
+        if (isMatch) {
+          panel.classList.remove("is-visible");
+          requestAnimationFrame(() => scanScrollReveal());
+        }
       });
     }
 
     tabBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        openShopTab(btn.dataset.tab);
-      });
+      btn.addEventListener("click", () => openShopTab(btn.dataset.tab));
     });
 
     if (location.hash) {
