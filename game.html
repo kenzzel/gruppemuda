@@ -12,6 +12,65 @@
   <title>Anime Arcade Lobby &amp; Chibi Studio | — Grup Pemuda`友</title>
   <link rel="stylesheet" href="/arcade.css">
   <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Smooth Scroll Reveal */
+    .arc-reveal {
+      opacity: 0;
+      transform: translateY(24px) scale(0.985);
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .arc-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Navigasi Tab Tombol Arcade */
+    .arc-nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 20px 0 22px;
+    }
+
+    .arc-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--arc-border);
+      background: rgba(13, 16, 33, 0.88);
+      color: #94a3b8;
+      font: 700 13px 'Plus Jakarta Sans', system-ui, sans-serif;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .arc-tab-btn:hover {
+      border-color: rgba(192, 132, 252, 0.65);
+      color: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .arc-tab-btn.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(56, 189, 248, 0.2));
+      border-color: #c084fc;
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.24);
+    }
+
+    .arc-tab-panel[hidden] {
+      display: none !important;
+    }
+
+    /* Chibi Maker Layout */
     .maker-layout {
       display: grid;
       grid-template-columns: 270px minmax(0, 1fr);
@@ -19,6 +78,7 @@
       margin-top: 18px;
       align-items: start;
     }
+
     .maker-stage {
       position: sticky;
       top: 84px;
@@ -31,6 +91,7 @@
       gap: 12px;
       text-align: center;
     }
+
     .maker-stage canvas {
       width: 190px;
       height: 190px;
@@ -38,27 +99,32 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: #060711;
     }
+
     .pose-pills {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
       justify-content: center;
     }
+
     .pose-pills button {
       padding: 6px 10px;
       font-size: 12px;
       border-radius: 10px;
     }
+
     .pose-pills button.active {
       border-color: var(--arc-lime);
       color: var(--arc-lime);
     }
+
     .swatch-row {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
       margin-top: 4px;
     }
+
     .swatch-btn {
       width: 24px;
       height: 24px;
@@ -67,9 +133,16 @@
       cursor: pointer;
       padding: 0;
     }
+
     @media (max-width: 860px) {
       .maker-layout { grid-template-columns: 1fr; }
       .maker-stage { position: static; }
+    }
+
+    @media (max-width: 640px) {
+      .arc-nav-tabs {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -109,7 +182,7 @@
         ANIME CHARACTER &amp; GAME STUDIO
       </span>
       <h1 style="margin:10px 0 6px;font-size:clamp(28px,4vw,42px)">Anime Arcade Studio</h1>
-      <p class="arc-muted" style="margin:0">Pilih karakter utama bawaan atau kustomisasi penuh rambut, poni, mata, kostum, topi, dan skill karaktermu sendiri!</p>
+      <p class="arc-muted" style="margin:0">Pilih arena game, gunakan heroine utama, atau rakit karakter anime chibi dari kepala sampai kaki!</p>
     </div>
 
     <div class="arc-stats">
@@ -127,8 +200,24 @@
       </div>
     </div>
 
-    <!-- 1. PILIH GAME -->
-    <section class="arc-panel" style="margin-bottom:24px">
+    <!-- Navigasi Tab Tombol Arcade -->
+    <div class="arc-nav-tabs arc-reveal" role="tablist" aria-label="Menu Anime Arcade">
+      <button type="button" class="arc-tab-btn active" data-atab="tab-games" role="tab" aria-selected="true">
+        <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>
+        Arena Game
+      </button>
+      <button type="button" class="arc-tab-btn" data-atab="tab-heroines" role="tab" aria-selected="false">
+        <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+        Karakter Utama
+      </button>
+      <button type="button" class="arc-tab-btn" data-atab="tab-studio" role="tab" aria-selected="false">
+        <svg class="arc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+        Chibi Studio
+      </button>
+    </div>
+
+    <!-- 1. TAB ARENA GAME -->
+    <section id="tab-games" class="arc-panel arc-tab-panel active arc-reveal" role="tabpanel">
       <span class="arc-pill">
         <svg class="arc-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>
         PILIH ARENA GAME
@@ -137,7 +226,7 @@
       <p class="arc-muted" style="margin:0">Setiap game memiliki halaman penuh sendiri. Tembus target skor untuk klaim <strong>+20 Poin &amp; +35 Saldo</strong>.</p>
 
       <div class="arc-games-grid">
-        <article class="arc-game-card">
+        <article class="arc-game-card arc-reveal">
           <div>
             <div class="arc-game-icon">
               <svg class="arc-ico-lg" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
@@ -154,7 +243,7 @@
           </div>
         </article>
 
-        <article class="arc-game-card">
+        <article class="arc-game-card arc-reveal">
           <div>
             <div class="arc-game-icon">
               <svg class="arc-ico-lg" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -171,7 +260,7 @@
           </div>
         </article>
 
-        <article class="arc-game-card">
+        <article class="arc-game-card arc-reveal">
           <div>
             <div class="arc-game-icon">
               <svg class="arc-ico-lg" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -190,19 +279,19 @@
       </div>
     </section>
 
-    <!-- 2. KARAKTER UTAMA (PATEN / TIDAK BISA DIUBAH) -->
-    <section class="arc-panel" style="margin-bottom:24px">
+    <!-- 2. TAB KARAKTER UTAMA (PATEN / TIDAK BISA DIUBAH) -->
+    <section id="tab-heroines" class="arc-panel arc-tab-panel arc-reveal" role="tabpanel" hidden>
       <span class="arc-pill locked">
         <svg class="arc-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         KARAKTER UTAMA (BAWAAN)
       </span>
       <h2 style="margin:10px 0 4px">Heroine Resmi Komunitas</h2>
-      <p class="arc-muted" style="margin:0;font-size:14px">Karakter utama bersifat paten dan tidak dapat diubah. Klik untuk memakainya.</p>
+      <p class="arc-muted" style="margin:0;font-size:14px">Karakter utama bersifat paten dan tidak dapat diubah. Klik untuk memakainya di semua arena game.</p>
       <div id="main-char-grid" class="arc-char-grid"></div>
     </section>
 
-    <!-- 3. ANIME CHIBI CHARACTER MAKER -->
-    <section class="arc-panel">
+    <!-- 3. TAB ANIME CHIBI CHARACTER MAKER -->
+    <section id="tab-studio" class="arc-panel arc-tab-panel arc-reveal" role="tabpanel" hidden>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div>
           <span class="arc-pill custom">
@@ -436,6 +525,54 @@
     let pendingPhotoDataUrl = null;
     let previewPose = "idle";
 
+    // Smooth Scroll Reveal Observer
+    const arcRevealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, idx) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add("is-visible"), idx * 65);
+          arcRevealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+
+    function scanArcadeReveal() {
+      document.querySelectorAll(".arc-reveal, .arc-char-card").forEach(el => {
+        if (!el.classList.contains("is-visible")) {
+          el.classList.add("arc-reveal");
+          arcRevealObserver.observe(el);
+        }
+      });
+    }
+    scanArcadeReveal();
+
+    // Navigasi Tab Tombol Arcade (Arena Game, Karakter Utama, Chibi Studio)
+    const arcTabBtns = document.querySelectorAll("[data-atab]");
+    const arcTabPanels = document.querySelectorAll(".arc-tab-panel");
+
+    function openArcadeTab(tabId) {
+      arcTabBtns.forEach(btn => {
+        const isActive = btn.dataset.atab === tabId;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+      });
+      arcTabPanels.forEach(panel => {
+        const isMatch = panel.id === tabId;
+        panel.classList.toggle("active", isMatch);
+        panel.hidden = !isMatch;
+        if (isMatch) {
+          panel.classList.remove("is-visible");
+          requestAnimationFrame(scanArcadeReveal);
+        }
+      });
+    }
+
+    arcTabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        SFX.bounce();
+        openArcadeTab(btn.dataset.atab);
+      });
+    });
+
     function renderSfxButton(enabled) {
       $("#sfx-btn").innerHTML = enabled
         ? `${svgIcon("volumeOn")} SFX: ON`
@@ -660,6 +797,7 @@
           $("#custom-photo-mode").value = char.photoDataUrl ? (char.photoMode || "face") : "none";
           $("#custom-submit-btn").innerHTML = `${svgIcon("save")} Update Karakter Custom`;
           $("#custom-form-reset").classList.remove("hidden");
+          openArcadeTab("tab-studio");
           $("#custom-char-form").scrollIntoView({ behavior: "smooth" });
         });
 
@@ -689,6 +827,7 @@
       } else {
         customs.forEach(c => customGrid.appendChild(createCharCard(c, active.id)));
       }
+      requestAnimationFrame(scanArcadeReveal);
     }
 
     async function init() {
