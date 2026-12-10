@@ -14,17 +14,11 @@
   <meta name="description" content="𝗍ᥱmᥙkᥲᥒ k᥆mᥙᥒі𝗍ᥲs ძᥲᥒ grᥙ⍴ ᥕһᥲ𝗍sᥲ⍴⍴ — Grup Pemuda`友.">
   <link rel="stylesheet" href="/styles.css">
   <style>
-    html.gp-intro-pending body > header,
-    html.gp-intro-pending body > main,
-    html.gp-intro-pending body > footer {
-      visibility: hidden;
-    }
-
-    /* Layar Intro Animasi (Total 4.3 Detik) */
-    #site-intro-boot {
+    /* Layar Intro Penuh (Anti-intervensi script lama) */
+    #gp-splash-intro {
       position: fixed;
       inset: 0;
-      z-index: 100000;
+      z-index: 2147483647;
       background: radial-gradient(circle at center, #11131d 0%, #060608 75%);
       display: flex;
       flex-direction: column;
@@ -33,52 +27,62 @@
       gap: 16px;
       padding: 24px;
       text-align: center;
-      transition: opacity 0.6s ease, transform 0.6s ease, visibility 0.6s ease;
+      transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease;
     }
-    #site-intro-boot.is-done {
+    #gp-splash-intro.is-done {
       opacity: 0;
       transform: scale(1.04);
       visibility: hidden;
       pointer-events: none;
     }
     .gp-intro-badge {
-      width: 76px;
-      height: 76px;
+      width: 78px;
+      height: 78px;
       display: grid;
       place-items: center;
       background: #c8ff00;
       color: #060608;
-      font-size: 38px;
+      font-size: 40px;
       font-weight: 900;
       box-shadow: 6px 6px 0 #7c3aed;
-      animation: gpIntroPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: gpIntroPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .gp-intro-title {
       color: #f8fafc;
       font: 800 22px 'JetBrains Mono', monospace;
       letter-spacing: 3px;
-      animation: gpIntroFadeUp 0.75s 0.2s ease both;
+      animation: gpIntroFadeUp 0.7s 0.15s ease both;
     }
     .gp-intro-sub {
       color: #94a3b8;
       font: 600 11px 'JetBrains Mono', monospace;
       letter-spacing: 2.5px;
-      animation: gpIntroFadeUp 0.75s 0.35s ease both;
+      animation: gpIntroFadeUp 0.7s 0.25s ease both;
+    }
+    .gp-intro-progress-wrap {
+      width: min(260px, 76vw);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
     }
     .gp-intro-bar {
-      width: min(240px, 72vw);
-      height: 4px;
-      background: rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-      margin-top: 4px;
-    }
-    .gp-intro-bar span {
-      display: block;
       width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(200, 255, 0, 0.35);
+      overflow: hidden;
+    }
+    #gp-intro-fill {
+      display: block;
+      width: 0%;
       height: 100%;
       background: #c8ff00;
-      transform-origin: left;
-      animation: gpIntroLoad 4.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    #gp-intro-pct {
+      color: #c8ff00;
+      font: 700 11px 'JetBrains Mono', monospace;
+      letter-spacing: 2px;
     }
     .gp-intro-enter {
       margin-top: 8px;
@@ -90,7 +94,6 @@
       font: 800 12px 'JetBrains Mono', monospace;
       letter-spacing: 1.5px;
       cursor: pointer;
-      animation: gpIntroFadeUp 0.75s 0.45s ease both;
     }
     .gp-intro-enter:active {
       transform: translate(2px, 2px);
@@ -103,10 +106,6 @@
     @keyframes gpIntroFadeUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes gpIntroLoad {
-      from { transform: scaleX(0); }
-      to { transform: scaleX(1); }
     }
 
     .home-member-search {
@@ -180,15 +179,17 @@
       to { height: 12px; }
     }
   </style>
-  <script>document.documentElement.classList.add("gp-intro-pending");</script>
 </head>
 <body>
   <!-- Layar Intro Utama -->
-  <div id="site-intro-boot" aria-label="Intro Grup Pemuda">
+  <div id="gp-splash-intro" aria-label="Intro Grup Pemuda">
     <div class="gp-intro-badge">友</div>
     <div class="gp-intro-title">GRUP PEMUDA</div>
     <div class="gp-intro-sub">YOUR PEOPLE • YOUR SPACE • YOUR COMMUNITY</div>
-    <div class="gp-intro-bar"><span></span></div>
+    <div class="gp-intro-progress-wrap">
+      <div class="gp-intro-bar"><span id="gp-intro-fill"></span></div>
+      <div id="gp-intro-pct">LOADING 0%</div>
+    </div>
     <button id="gp-intro-enter" class="gp-intro-enter" type="button">MASUK KOMUNITAS ↗</button>
   </div>
 
@@ -345,7 +346,9 @@
     import { initInstallButton } from "/pwa.js";
     initInstallButton();
 
-    const introEl = document.getElementById("site-intro-boot");
+    const introEl = document.getElementById("gp-splash-intro");
+    const fillEl = document.getElementById("gp-intro-fill");
+    const pctEl = document.getElementById("gp-intro-pct");
     const enterBtn = document.getElementById("gp-intro-enter");
     const audio = document.getElementById("gp-bgm-audio");
     const btn = document.getElementById("gp-bgm-toggle");
@@ -390,27 +393,44 @@
     window.addEventListener("pointerdown", onUnlockTap);
     window.addEventListener("keydown", onUnlockTap);
 
+    let introClosed = false;
     function finishIntro(withSound = false) {
-      document.documentElement.classList.remove("gp-intro-pending");
-      if (introEl && !introEl.classList.contains("is-done")) {
+      if (introClosed) return;
+      introClosed = true;
+      fillEl.style.width = "100%";
+      pctEl.textContent = "LOADING 100%";
+      setTimeout(() => {
         introEl.classList.add("is-done");
         setTimeout(() => introEl.remove(), 650);
-      }
+      }, 280);
       if (withSound) {
         localStorage.removeItem(MUTE_KEY);
         playNow();
       }
     }
 
+    // Animasi loading bertahap 0% -> 100% selama 3.6 detik + jeda 0.3 detik sebelum masuk
+    const DURATION = 3600;
+    const startTime = performance.now();
+    function tickIntro(now) {
+      if (introClosed) return;
+      const ratio = Math.min(1, (now - startTime) / DURATION);
+      const pct = Math.round(ratio * 100);
+      fillEl.style.width = pct + "%";
+      pctEl.textContent = `LOADING ${pct}%`;
+      if (ratio < 1) {
+        requestAnimationFrame(tickIntro);
+      } else {
+        finishIntro(false);
+      }
+    }
+    requestAnimationFrame(tickIntro);
+
     enterBtn.addEventListener("pointerdown", e => {
       e.stopPropagation();
       finishIntro(true);
     });
 
-    // Jeda total 4.3 detik (+2 detik lebih lama)
-    setTimeout(() => finishIntro(false), 4300);
-
-    // Sekali ketuk langsung Play atau Pause
     btn.addEventListener("pointerdown", e => {
       e.stopPropagation();
       cleanupUnlock();
