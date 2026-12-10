@@ -2688,3 +2688,22 @@ html.has-global-background-image body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* ==========================================================================
+   SMOOTH SCROLL REVEAL (Muncul Halus Saat Di-Scroll)
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
