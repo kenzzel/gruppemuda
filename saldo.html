@@ -10,15 +10,15 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
-  <meta name="description" content="Dompet poin, toko virtual, misi, level, dan hadiah komunitas Grup Pemuda">
-  <title>Ekonomi Komunitas — Grup Pemuda友</title>
+  <meta name="description" content="Shop border anime, dompet poin, misi, level, dan hadiah komunitas Grup Pemuda">
+  <title>Shop — Grup Pemuda友</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/member.html">
       <span class="brand-mark">友</span>
-      <span>— Grup Pemuda<small>COMMUNITY POINTS</small></span>
+      <span>— Grup Pemuda<small>COMMUNITY SHOP</small></span>
     </a>
     <nav>
       <a href="/member.html">Dashboard Member</a>
@@ -27,14 +27,17 @@
   </header>
 
   <main class="admin-wrap">
-    <div class="eyebrow">VIRTUAL COMMUNITY ECONOMY</div>
-    <h1>Saldo <span>Virtual</span></h1>
+    <div class="eyebrow">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      VIRTUAL COMMUNITY STORE
+    </div>
+    <h1><span>Shop</span></h1>
     <p class="muted">Poin dipakai untuk naik level. Saldo terpisah dipakai membeli border anime. Keduanya virtual, bukan uang sungguhan.</p>
 
     <section class="wallet-hero">
       <div class="eyebrow">SALDO TOKO SAYA</div>
       <div class="wallet-amount" id="my-balance">Memuat…</div>
-      <div class="wallet-note">Saldo untuk membeli Border Anime di toko.</div>
+      <div class="wallet-note">Saldo untuk membeli Border Anime di shop.</div>
 
       <div class="eyebrow" style="margin-top:18px">POIN &amp; LEVEL SAYA</div>
       <div class="wallet-amount" style="font-size:28px" id="my-points">Memuat… poin</div>
@@ -42,39 +45,72 @@
       <div class="wallet-level" style="margin:10px 0"><span id="level-progress" style="width:0%"></span></div>
       <div class="wallet-note" id="level-caption">Poin untuk menaikkan level; tidak dipakai sebagai saldo belanja.</div>
 
-      <div class="wallet-tabs">
-        <a href="#shop">🛍️ Toko Border</a>
-        <a href="#missions">🎯 Misi &amp; Reward</a>
-        <a href="#gifts">🎁 Kirim Hadiah</a>
-        <a href="#history">📜 Riwayat</a>
+      <div style="margin-top:16px">
+        <button id="daily-btn" class="btn primary" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          Klaim bonus harian +20
+        </button>
       </div>
-
-      <button id="daily-btn" class="btn primary" type="button">🎁 Klaim bonus harian +20</button>
       <p id="wallet-status" class="status" aria-live="polite"></p>
     </section>
 
-    <section id="shop" class="section-space">
-      <div class="eyebrow">VIRTUAL STORE</div>
-      <h2>Toko Border Anime</h2>
+    <!-- Navigasi Tab Tombol dengan Ikon SVG -->
+    <div class="shop-nav-tabs" role="tablist" aria-label="Menu Shop">
+      <button type="button" class="shop-tab-btn active" data-tab="shop" role="tab" aria-selected="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+        Border Anime
+      </button>
+      <button type="button" class="shop-tab-btn" data-tab="missions" role="tab" aria-selected="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        Misi &amp; Reward
+      </button>
+      <button type="button" class="shop-tab-btn" data-tab="gifts" role="tab" aria-selected="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        Kirim Hadiah
+      </button>
+      <button type="button" class="shop-tab-btn" data-tab="history" role="tab" aria-selected="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Riwayat
+      </button>
+    </div>
+
+    <!-- Tab 1: Border Anime -->
+    <section id="shop" class="section-space shop-tab-panel active" role="tabpanel">
+      <div class="eyebrow">ANIME FRAME COLLECTION</div>
+      <h2 style="display:flex;align-items:center;gap:8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+        Toko Border Anime
+      </h2>
       <p class="muted">Koleksi resmi 7 bingkai profil anime. Harga setiap border: 1.000 saldo.</p>
       <div id="shop-items" class="wallet-grid"><p class="muted">Memuat border anime…</p></div>
     </section>
 
-    <section id="missions" class="section-space">
+    <!-- Tab 2: Misi & Reward -->
+    <section id="missions" class="section-space shop-tab-panel" role="tabpanel" hidden>
       <div class="eyebrow">QUESTS &amp; REWARDS</div>
-      <h2>🎯 Misi dan reward</h2>
+      <h2 style="display:flex;align-items:center;gap:8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        Misi dan reward
+      </h2>
       <p class="muted">Klaim misi sesuai batasnya. Reward misi menambah poin level, bukan saldo belanja.</p>
       <div id="mission-list" class="wallet-grid"><p class="muted">Memuat misi…</p></div>
     </section>
 
-    <section id="gifts" class="panel section-space">
-      <h2>🎁 Kirim hadiah ke member</h2>
+    <!-- Tab 3: Kirim Hadiah -->
+    <section id="gifts" class="panel section-space shop-tab-panel" role="tabpanel" hidden>
+      <h2 style="display:flex;align-items:center;gap:8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        Kirim hadiah ke member
+      </h2>
       <p class="muted">Saldo belanja akan dipindahkan ke member yang dipilih. Maksimal 10.000 saldo per transaksi.</p>
       <form id="gift-form" class="wallet-form">
         <label>Penerima<select name="receiver_id" id="gift-member" required><option value="">Memuat member…</option></select></label>
         <label>Jumlah saldo<input name="amount" type="number" min="1" max="10000" step="1" required placeholder="Misalnya 50"></label>
         <label>Pesan (opsional)<input name="note" maxlength="100" placeholder="Semangat terus!"></label>
-        <button class="btn primary" type="submit">Kirim hadiah</button>
+        <button class="btn primary" type="submit">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Kirim hadiah
+        </button>
         <p id="gift-status" class="status" aria-live="polite"></p>
       </form>
 
@@ -87,8 +123,12 @@
       </div>
     </section>
 
-    <section id="history" class="panel section-space">
-      <h2>📜 Riwayat saldo saya</h2>
+    <!-- Tab 4: Riwayat Saldo -->
+    <section id="history" class="panel section-space shop-tab-panel" role="tabpanel" hidden>
+      <h2 style="display:flex;align-items:center;gap:8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Riwayat saldo saya
+      </h2>
       <div class="wallet-table-wrap">
         <table class="wallet-table">
           <thead><tr><th>Waktu</th><th>Perubahan saldo</th><th>Saldo setelah</th><th>Catatan</th></tr></thead>
@@ -97,9 +137,13 @@
       </div>
     </section>
 
+    <!-- Panel Khusus Owner -->
     <section id="owner-panel" class="panel section-space hidden">
       <div class="eyebrow">OWNER CONTROL</div>
-      <h2>👑 Kelola ekonomi komunitas</h2>
+      <h2 style="display:flex;align-items:center;gap:8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+        Kelola ekonomi komunitas
+      </h2>
 
       <h3>Atur saldo member</h3>
       <form id="adjust-form" class="wallet-form">
@@ -120,7 +164,10 @@
       </div>
 
       <hr>
-      <h3>➕ Tambah Border Anime</h3>
+      <h3 style="display:flex;align-items:center;gap:6px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Tambah Border Anime
+      </h3>
       <form id="item-form" class="wallet-form">
         <label>Nama border
           <select name="name" required>
@@ -151,7 +198,10 @@
         <p id="item-status" class="status"></p>
       </form>
 
-      <h3>➕ Tambah misi</h3>
+      <h3 style="display:flex;align-items:center;gap:6px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Tambah misi
+      </h3>
       <form id="mission-form" class="wallet-form">
         <label>Nama misi<input name="title" required maxlength="100"></label>
         <label>Deskripsi<input name="description" maxlength="200"></label>
@@ -170,7 +220,12 @@
       </form>
     </section>
 
-    <p style="margin-top:20px"><a class="btn secondary" href="/member.html">← Kembali ke dashboard</a></p>
+    <p style="margin-top:20px">
+      <a class="btn secondary" href="/member.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Kembali ke dashboard
+      </a>
+    </p>
   </main>
 
   <div id="global-member-profile" class="public-profile-modal hidden" role="dialog" aria-modal="true" aria-label="Profil member">
@@ -197,6 +252,35 @@
   <script type="module" src="/global-member-profile.js"></script>
   <script type="module" src="/smooth-scroll.js"></script>
   <script>
+    const tabBtns = document.querySelectorAll(".shop-tab-btn");
+    const tabPanels = document.querySelectorAll(".shop-tab-panel");
+
+    function openShopTab(tabId) {
+      tabBtns.forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+      });
+      tabPanels.forEach(panel => {
+        const isMatch = panel.id === tabId;
+        panel.classList.toggle("active", isMatch);
+        panel.hidden = !isMatch;
+      });
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        openShopTab(btn.dataset.tab);
+      });
+    });
+
+    if (location.hash) {
+      const target = location.hash.replace("#", "");
+      if (["shop", "missions", "gifts", "history"].includes(target)) {
+        openShopTab(target);
+      }
+    }
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () =>
         navigator.serviceWorker.register('/sw.js').catch(e => console.warn('PWA service worker:', e))
